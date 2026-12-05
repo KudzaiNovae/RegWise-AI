@@ -56,3 +56,39 @@ already sends `X-Accel-Buffering: no`; with nginx also set
 - **Secrets**: `.env` is not copied into the image — pass keys as env
   vars. Rotate any key that was ever committed or hardcoded.
 - **HTTPS**: terminate TLS at the proxy (Caddy does this automatically).
+
+## RegWise AI (hackathon build, CAIMEx)
+
+This branch is the RegWise AI build: business-compliance positioning,
+enterprise theme (`web/theme.css`) and CAIMEx as the default LLM provider.
+It deploys as a **separate** Container App, so onegovai.app is untouched.
+
+1. Get a CAIMEx key at caimex.ai/api-keys (starts `sk-or-`) and confirm
+   credits with the event admins. In caimex.ai/models pick a model that
+   supports tool/function calling and copy its exact ID; the agent's
+   search loop depends on tool calls. `caimex/auto` works only if the
+   gateway routes to a tool-capable model.
+2. Smoke-test locally:
+
+   ```bash
+   PROVIDER=caimex CAIMEX_API_KEY=sk-or-... CAIMEX_MODELS=<model-id> \
+     uvicorn server:app --port 8000
+   ```
+
+3. Deploy from the machine that has the index and `vendor/`:
+
+   ```bash
+   CAIMEX_API_KEY=sk-or-... CAIMEX_MODELS=<model-id> scripts/deploy_regwise.sh
+   ```
+
+   Optional `GEMINI_API_KEY=...` adds Gemini as a fallback if CAIMEx
+   credits run out (402) or rate-limit. `MIN_REPLICAS=1` (default) avoids
+   cold starts during judging; set `MIN_REPLICAS=0` afterwards so it
+   scales to zero and costs close to nothing.
+
+Env vars: `PROVIDER=caimex`, `CAIMEX_API_KEY`, `CAIMEX_MODELS`
+(comma-separated, tried in order), `CAIMEX_BASE_URL`
+(default `https://api.caimex.ai/v1/`).
+
+Watch mode needs a signed-in Pro account; for a demo account use the
+admin portal (`/api/admin/set-plan`) to set it to `pro`.

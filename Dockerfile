@@ -56,7 +56,7 @@ COPY web/ web/
 # no database and writes nothing.
 RUN python -c "import server"
 
-ENV PROVIDER=gemini
+ENV PROVIDER=caimex
 EXPOSE 8000
 
 # Single worker only: sessions and the retriever live in process memory.
