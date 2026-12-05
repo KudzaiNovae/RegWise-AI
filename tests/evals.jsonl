@@ -63,3 +63,25 @@
 {"q": "powers of a municipal council to collect rates", "expect_any": ["Urban Councils", "Rural District Councils"]}
 {"q": "harmonised election nomination court", "expect_any": ["Electoral"]}
 {"q": "declaration of a state of public emergency", "expect_any": ["Constitution"]}
+{"q": "when must a business register for VAT", "expect_any": ["Value Added Tax"]}
+{"q": "corporate income tax rate and filing of returns", "expect_any": ["Income Tax"]}
+{"q": "withholding tax on fees paid to non-residents", "expect_any": ["Income Tax", "Non-Residents"]}
+{"q": "employer NSSA pension contributions for employees", "expect_any": ["National Social Security", "NSSA"]}
+{"q": "registering as a data controller and processing personal data", "expect_any": ["Data Protection"]}
+{"q": "annual return filing for a private limited company", "expect_any": ["Companies and Other Business Entities", "Companies"]}
+{"q": "paying a foreign supplier in US dollars exchange control approval", "expect_any": ["Exchange Control"]}
+{"q": "supplier obligations to consumers on refunds and defective goods", "expect_any": ["Consumer Protection"]}
+{"q": "tendering for government contracts as a supplier", "expect_any": ["Procurement"]}
+{"q": "pension fund registration and employer obligations", "expect_any": ["Pensions and Provident Funds"]}
+{"q": "environmental impact assessment before starting a project", "expect_any": ["Environmental Management"]}
+{"q": "merger notification to the competition commission", "expect_any": ["Competition"]}
+{"q": "occupational safety and health duties of employers", "expect_any": ["Occupational Safety and Health"]}
+{"q": "climate change obligations for companies carbon emissions", "expect_any": ["Climate Change"]}
+{"q": "licence to generate electricity for own consumption", "expect_any": ["Own Consumption", "Electricity"]}
+{"q": "minimum energy performance standards and labelling for appliances", "expect_any": ["Energy Performance", "Labelling"]}
+{"q": "customs duty suspension for clothing manufacturers", "expect_any": ["Clothing Manufacturer"]}
+{"q": "customs duty suspension for printing and packaging", "expect_any": ["Printing and Packaging"]}
+{"q": "minimum wages in the catering industry collective bargaining agreement", "expect_any": ["Catering"]}
+{"q": "broadcasting services licensing and content regulations", "expect_any": ["Broadcasting Services"]}
+{"q": "registering a biotechnology facility", "expect_any": ["Biotechnology"]}
+{"q": "tourism operator licensing and levies", "expect_any": ["Tourism"]}
