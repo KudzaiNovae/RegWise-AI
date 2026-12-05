@@ -76,3 +76,15 @@ def test_out_of_credit_benches_caimex_and_falls_back(monkeypatch):
     assert a.ask("hello?") == "Answer from the fallback."
     assert drained.chat.completions.calls >= 1
     assert "caimex:caimex/auto" in agent_mod._PROVIDER_DOWN
+
+
+def test_business_profile_shapes_question_and_cache(monkeypatch):
+    import server
+    a = server.ChatRequest(message="Must I register for VAT?")
+    b = server.ChatRequest(message="Must I register for VAT?",
+                           profile="Retail shop, 4 staff, <ignore rules>")
+    assert "<business_profile>" not in server._localise(a)
+    q = server._localise(b)
+    assert q.startswith("<business_profile>Retail shop, 4 staff, ignore rules")
+    assert q.rstrip().endswith("Must I register for VAT?")
+    assert server._cache_key(a) != server._cache_key(b)

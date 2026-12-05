@@ -25,6 +25,8 @@ PROVIDER = os.getenv("PROVIDER", "gemini").lower()
 # caimex.ai/models that lists tool/function calling. Comma-separated
 # CAIMEX_MODELS are tried in order, each benched on its own quota error.
 CAIMEX_API_KEY = os.getenv("CAIMEX_API_KEY", "")
+# OCR for scanned PDFs in document review (billed per page by CAIMEx).
+CAIMEX_OCR_MODEL = os.getenv("CAIMEX_OCR_MODEL", "mistral-ocr-latest")
 CAIMEX_BASE_URL = os.getenv("CAIMEX_BASE_URL",
                             "https://api.caimex.ai/v1/").rstrip("/") + "/"
 CAIMEX_MODELS: list[str] = []

@@ -231,3 +231,25 @@ def test_verification_can_be_disabled(monkeypatch):
 
     assert a.ask("how much maternity leave?") == BAD_OUT
     assert len(client.chat.completions.calls) == 2
+
+
+SCRATCH = ("No SI model code in the corpus apparently. So I'll answer based "
+           "on Labour Act sections. I should be careful about penalties.")
+
+
+def test_scratch_notes_are_replaced_by_a_final_answer(monkeypatch):
+    a, client = _agent([("tool", "search_legislation", {"query": "maternity"}),
+                        ("text", SCRATCH), ("text", GOOD)], monkeypatch)
+    out = a.ask("How long is maternity leave?")
+    assert out.startswith("Section 18")
+    # the extra round carried the instruction to answer properly
+    last_user = [m for m in client.chat.completions.calls[-1]["messages"]
+                 if m["role"] == "user"][-1]["content"]
+    assert "final answer only" in last_user
+
+
+def test_clean_answer_costs_no_extra_round(monkeypatch):
+    a, client = _agent([("tool", "search_legislation", {"query": "maternity"}),
+                        ("text", GOOD)], monkeypatch)
+    a.ask("How long is maternity leave?")
+    assert len(client.chat.completions.calls) == 2

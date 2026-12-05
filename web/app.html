@@ -1147,6 +1147,7 @@
     <input class="side-search" id="chat-search" placeholder="Search chats…"
            oninput="renderChatList()">
     <nav id="chat-list"></nav>
+    <div id="biz-card"></div>
     <div class="side-foot">
       <button class="theme-btn" onclick="toggleTheme()" id="theme-btn">
         <span id="theme-icon"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span><span id="theme-text">Dark mode</span>
@@ -1154,6 +1155,9 @@
       <a class="theme-btn" href="/caselaw.html" style="text-decoration:none">
         <svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 21h14M6 7l-3 6a3 3 0 0 0 6 0L6 7zm12 0l-3 6a3 3 0 0 0 6 0l-3-6zM4 7h16"/></svg><span>Judgments</span>
       </a>
+      <button class="theme-btn" onclick="openReminders()">
+        <svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/></svg><span>Reminders</span>
+      </button>
       <button class="theme-btn" onclick="openAbout()">
         <svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg><span>About RegWise</span>
       </button>
@@ -1211,6 +1215,9 @@
                 title="Amendment alerts for the Acts and SIs you rely on">Watch</button>
       </span>
       <span style="flex:1"></span>
+      <button class="top-btn bell" id="bell" onclick="openBell()" title="Reminders and alerts" aria-label="Reminders and alerts">
+        <svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="badge" id="bell-n"></span>
+      </button>
       <button class="top-btn" id="cl-toggle" onclick="toggleCaselaw()"
               title="Bias answers towards court judgments and precedent">Case law</button>
       <button class="top-btn" id="browse-pill" onclick="openBrowse()"
@@ -1446,8 +1453,10 @@ function obligationChips(html) {
     /(<p>|<li>|<br>\n?)\s*(?:<strong>)?\s*(Deadline|Penalty)\s*:\s*(?:<\/strong>)?\s*:?\s*([\s\S]*?)(?=<\/p>|<\/li>|<br>)/gi,
     (m, open, kind, rest) => {
       const k = kind.toLowerCase();
+      const act = k === 'deadline'
+        ? `<button class="ob-remind" onclick="remindFrom(this)" title="Set a reminder for this deadline">Remind me</button>` : '';
       return `${open}<span class="ob-line ${k}"><span class="ob-chip ${k}">`
-        + `${kind}</span>${rest}</span>`;
+        + `${kind}</span>${rest}${act}</span>`;
     });
 }
 
@@ -1550,6 +1559,41 @@ function setMode(m) {
   }
 }
 
+/* ---- Business profile. Saved once, sent with every question so the
+   answer says what applies to THIS business, not to businesses in general. */
+const PROFILE_KEY = 'rw-profile';
+let profile = null;
+try { profile = JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null'); } catch (e) {}
+function profileLine() {
+  if (!profile || !profile.sector) return '';
+  const parts = [profile.sector];
+  if (profile.staff) parts.push(profile.staff + ' employees');
+  if (profile.turnover) parts.push('annual turnover about US$' + profile.turnover);
+  if (profile.data) parts.push('holds personal data: ' + profile.data);
+  return parts.join('; ');
+}
+function saveProfile(p) {
+  profile = p && p.sector ? p : null;
+  try { profile ? localStorage.setItem(PROFILE_KEY, JSON.stringify(profile))
+                : localStorage.removeItem(PROFILE_KEY); } catch (e) {}
+  paintProfile();
+}
+function paintProfile() {
+  const el = document.getElementById('biz-card');
+  if (!el) return;
+  el.innerHTML = profile
+    ? `<button class="biz" onclick="checkBusiness()" title="Edit your business">
+         <span class="biz-l">Your business</span>
+         <b>${esc(profile.sector)}</b>
+         <small>${[profile.staff && profile.staff + ' staff',
+                   profile.turnover && 'US$' + profile.turnover + '/yr'].filter(Boolean).join(' · ')
+                  || 'Answers tailored to it'}</small></button>`
+    : `<button class="biz biz-add" onclick="checkBusiness()">
+         <span class="biz-l">Your business</span>
+         <b>Add your business</b>
+         <small>Answers then say what applies to you</small></button>`;
+}
+
 function checkBusiness() {
   modalWrap.classList.add('show');
   modalBox.innerHTML = `<h3>Check my business
@@ -1560,15 +1604,17 @@ function checkBusiness() {
       each with the section that imposes it and any deadline or penalty.
       Use sample details, not confidential records.</p>
       <label class="ck-l">Sector and what you do</label>
-      <input id="ck-sector" placeholder="e.g. Retail shop selling groceries in Harare">
+      <input id="ck-sector" placeholder="e.g. Retail shop selling groceries in Harare" value="${esc(profile?.sector || '')}">
       <label class="ck-l">Number of employees</label>
-      <input id="ck-staff" type="number" min="0" placeholder="e.g. 12">
+      <input id="ck-staff" type="number" min="0" placeholder="e.g. 12" value="${esc(profile?.staff || '')}">
       <label class="ck-l">Approximate annual turnover (US$)</label>
-      <input id="ck-turnover" placeholder="e.g. 150,000">
+      <input id="ck-turnover" placeholder="e.g. 150,000" value="${esc(profile?.turnover || '')}">
       <label class="ck-l">Personal data you keep</label>
-      <input id="ck-data" placeholder="e.g. customer phone numbers, staff ID and payroll">
+      <input id="ck-data" placeholder="e.g. customer phone numbers, staff ID and payroll" value="${esc(profile?.data || '')}">
       <div class="auth-err" id="ck-err"></div>
-      <button class="auth-submit" onclick="runCheck()">Check obligations</button>
+      <button class="auth-submit" onclick="runCheck()">${profile ? 'Save and check again' : 'Check obligations'}</button>
+      <p class="ck-note">Saved on this device and sent with your questions, so every
+        answer is about your business.${profile ? ' <a href="#" onclick="saveProfile(null); closeModal(); setMode(\'ask\'); return false">Remove</a>' : ''}</p>
     </div>`;
   setTimeout(() => document.getElementById('ck-sector')?.focus(), 30);
 }
@@ -1580,12 +1626,9 @@ function runCheck() {
     document.getElementById('ck-err').textContent = 'Describe the business first.';
     return;
   }
-  const parts = [sector];
-  if (v('ck-staff')) parts.push(v('ck-staff') + ' employees');
-  if (v('ck-turnover')) parts.push('annual turnover about US$' + v('ck-turnover'));
-  if (v('ck-data')) parts.push('keeps personal data: ' + v('ck-data'));
-  closeModal(); setMode('ask');
-  ask('Check my business: ' + parts.join('; ') + '. List the licences, '
+  saveProfile({ sector, staff: v('ck-staff'), turnover: v('ck-turnover'), data: v('ck-data') });
+  closeModal(); setMode('ask'); newChat();
+  ask('Check my business: ' + profileLine() + '. List the licences, '
     + 'registrations, filings, tax, employment and data-protection duties '
     + 'that apply to this business, grouped by regulator. For each give '
     + 'the section that imposes it, and any deadline or penalty the text '
@@ -1637,16 +1680,18 @@ function pickTopic(k, btn) {
 function welcomeHTML() {
   return `<div class="welcome">
     <h2>${t('welcome')}</h2>
-    <p>Ask about any Act, statutory instrument or regulator notice that
+    <p>${profile ? `Answers are tailored to <b>${esc(profile.sector)}</b>
+       and cite the section they rely on, with any deadline or penalty.`
+     : `Ask about any Act, statutory instrument or regulator notice that
        applies to your business. Answers cite the section they rely on,
-       and flag any deadline or penalty.</p>
+       and flag any deadline or penalty.`}</p>
     <div class="topics" role="tablist">` +
     Object.keys(TOPICS).map(k => `<button role="tab" class="${k === welcomeTopic ? 'on' : ''}"
        onclick="pickTopic(${JSON.stringify(k).replace(/"/g, '&quot;')}, this)">${esc(k)}</button>`).join('') +
     `</div>
     <div class="suggest" id="suggest-list">${suggestHTML()}</div>
     <div class="welcome-alt">
-      <button onclick="checkBusiness()">Not sure what applies? Check my business</button>
+      <button onclick="checkBusiness()">${profile ? 'Re-check my obligations' : 'Not sure what applies? Check my business'}</button>
       <button onclick="setMode('review')">Review a contract</button>
       <button onclick="openDraft()">Draft a document</button>
       <button onclick="openBrowse()">Browse the library</button>
@@ -1764,7 +1809,7 @@ function msgHTML(m, isLast, idx) {
            &#9998; Refine draft</button>
        </div>`
     : '';
-  return `<div class="row bot${m.error ? ' error' : ''}">
+  return `<div class="row bot${m.error ? ' error' : ''}" data-aid="${esc(m.aid || '')}">
     <div class="avatar">RW</div>
     <div class="bot-body">${tags}<div class="md">${md(m.text)}</div>${unv}${draftRow}${srcs}${fuBtn}
       <div class="bot-tools">${tools}</div>
@@ -2152,6 +2197,7 @@ async function ask(text, isRegen) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ message: caselawMode ? CL_PREFIX + msg : msg,
                              session_id: chat.session_id,
+                             profile: profileLine() || undefined,
                              lang: localStorage.getItem('onegov_lang') || 'en' }),
       signal: aborter.signal,
     });
@@ -2865,14 +2911,15 @@ const rws = { name: '', text: '', side: '', focus: '', report: '', aid: null,
               abort: null, paste: false };
 try {
   const saved = JSON.parse(localStorage.getItem(RWS_KEY) || '{}');
-  for (const k of ['name', 'text', 'side', 'focus', 'report', 'aid', 'sources', 'searches', 'truncated'])
+  for (const k of ['name', 'text', 'side', 'focus', 'report', 'aid', 'sources', 'searches', 'truncated', 'quotesChecked', 'quotesBad'])
     if (saved[k] !== undefined) rws[k] = saved[k];
 } catch (e) {}
 function rwsSave() {
   try {
     localStorage.setItem(RWS_KEY, JSON.stringify({ name: rws.name, text: rws.text,
       side: rws.side, focus: rws.focus, report: rws.report, aid: rws.aid,
-      sources: rws.sources, searches: rws.searches, truncated: rws.truncated }));
+      sources: rws.sources, searches: rws.searches, truncated: rws.truncated,
+      quotesChecked: rws.quotesChecked || 0, quotesBad: rws.quotesBad || [] }));
   } catch (e) {}
 }
 const UPLOAD_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15l3-3 3 3"/></svg>';
@@ -2958,6 +3005,7 @@ async function rwsFile(f) {
                          sources: [], searches: [], truncated: false });
     rwsSave(); renderReviewWS();
     if (data.truncated) toast('Long document: only the first 60,000 characters will be reviewed', 4000);
+    else if (data.ocr) toast('Scanned PDF read with OCR. Check the text on the left before reviewing.', 5000);
   } catch (e) {
     if (err) err.textContent = e.message || String(e);
   } finally { drop?.classList.remove('loading'); }
@@ -3039,11 +3087,21 @@ function rwsDecorate(box) {
     if (clause) {
       const q = clause.textContent.replace(/^\s*Clause\s*:\s*/i, '').trim();
       clause.classList.add('clause');
-      const b = document.createElement('button');
-      b.className = 'linkbtn'; b.textContent = 'Show in document';
-      b.onclick = () => rwsPaintDoc(q);
-      clause.appendChild(b);
+      const bare = q.replace(/^["\u201c]|["\u201d]$/g, '');
+      const bad = !rws.running && (rws.quotesBad || []).includes(bare);
+      if (bad) {
+        clause.insertAdjacentHTML('beforeend',
+          '<span class="qv bad" title="This wording was not found in the document. Read the clause yourself before relying on this point.">Not found in document</span>');
+      } else {
+        const b = document.createElement('button');
+        b.className = 'linkbtn'; b.textContent = 'Show in document';
+        b.onclick = () => rwsPaintDoc(q);
+        clause.appendChild(b);
+        if (!rws.running && rws.quotesChecked)
+          clause.insertAdjacentHTML('beforeend', '<span class="qv ok">Quote checked</span>');
+      }
     }
+    if (rws.filter && lvl !== rws.filter) li.classList.add('hide');
   });
   const total = counts.high + counts.medium + counts.low;
   const banner = box.querySelector('.risk');
@@ -3051,10 +3109,22 @@ function rwsDecorate(box) {
     const c = document.createElement('div');
     c.className = 'risk-counts';
     c.innerHTML = ['high', 'medium', 'low'].filter(k => counts[k]).map(k =>
-      `<span class="sev sev-${k}">${counts[k]} ${k}</span>`).join('');
+      `<button class="sev sev-${k}${rws.filter === k ? ' on' : ''}" onclick="rwsFilter('${k}')"
+         title="Show only ${k} issues">${counts[k]} ${k}</button>`).join('')
+      + (rws.filter ? `<button class="linkbtn" onclick="rwsFilter('')">Show all</button>` : '');
     banner.appendChild(c);
   }
+  if (!rws.running && rws.quotesChecked) {
+    const n = rws.quotesChecked, bad = (rws.quotesBad || []).length;
+    const note = document.createElement('p');
+    note.className = 'qv-note' + (bad ? ' warn' : '');
+    note.textContent = bad
+      ? `${n - bad} of ${n} quoted clauses were found word for word in your document. ${bad} could not be, and are marked.`
+      : `All ${n} quoted clause${n === 1 ? ' was' : 's were'} found word for word in your document.`;
+    (banner || box.firstChild)?.after(note);
+  }
 }
+function rwsFilter(k) { rws.filter = rws.filter === k ? '' : k; rwsPaint(); }
 
 function rwsPaint() {
   const box = document.getElementById('rws-report');
@@ -3100,6 +3170,7 @@ async function rwsRun() {
   document.getElementById('rws-err').textContent = '';
   rws.running = true; rws.abort = new AbortController();
   rws.report = ''; rws.searches = []; rws.sources = []; rws.aid = null;
+  rws.quotesChecked = 0; rws.quotesBad = []; rws.filter = '';
   rwsPaint();
   try {
     const resp = await fetch('/api/review/stream', {
@@ -3125,6 +3196,8 @@ async function rwsRun() {
         rws.searches = ev.searches || rws.searches;
         rws.aid = ev.answer_id || null;
         rws.truncated = !!ev.truncated;
+        rws.quotesChecked = ev.quotes_checked || 0;
+        rws.quotesBad = ev.quotes_unverified || [];
       } else if (ev.type === 'error') throw new Error(ev.error);
     });
     if (!done) throw new Error('Connection closed early');
@@ -3136,6 +3209,243 @@ async function rwsRun() {
     rwsSave(); rwsPaint();
     if (!authState.email || authState.plan === 'free') refreshAuth();
   }
+}
+
+/* ================= Reminders & notifications =================
+   A deadline in an answer becomes a dated reminder on the account; the
+   bell shows what is due within a week or overdue, plus new gazetted
+   matches on watched instruments. Emails go out a week before and on the
+   day when the server has SMTP configured. */
+const BELL_ICON = '<svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>';
+const MONTHS = ['january','february','march','april','may','june','july','august','september','october','november','december'];
+let notifState = { unread: 0, items: [] };
+let notifTimer = null;
+
+function isoDate(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+/* Best effort: an explicit date, "within N days/months", or "by the 10th
+   of the following month". Anything else is left for the user to pick. */
+function guessDue(text) {
+  const t = (text || '').toLowerCase();
+  const now = new Date();
+  let m = t.match(/\b(\d{4})-(\d{2})-(\d{2})\b/);
+  if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+  m = t.match(/\b(\d{1,2})(?:st|nd|rd|th)?\s+(january|february|march|april|may|june|july|august|september|october|november|december),?\s+(\d{4})\b/);
+  if (m) return isoDate(new Date(+m[3], MONTHS.indexOf(m[2]), +m[1]));
+  m = t.match(/\b(january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})\b/);
+  if (m) return isoDate(new Date(+m[3], MONTHS.indexOf(m[1]), +m[2]));
+  m = t.match(/\b(\d{1,2})(?:st|nd|rd|th)?\s+(january|february|march|april|may|june|july|august|september|october|november|december)\b/);
+  if (m) {
+    let d = new Date(now.getFullYear(), MONTHS.indexOf(m[2]), +m[1]);
+    if (d < now) d.setFullYear(d.getFullYear() + 1);
+    return isoDate(d);
+  }
+  m = t.match(/\b(?:within|not later than|no later than|after|of)\s+(\d{1,3}|thirty|sixty|ninety|fourteen|seven|ten|twenty-one|twenty one)\s+(day|week|month|year)s?\b/);
+  if (m) {
+    const words = { seven: 7, ten: 10, fourteen: 14, 'twenty-one': 21, 'twenty one': 21, thirty: 30, sixty: 60, ninety: 90 };
+    const n = words[m[1]] || +m[1];
+    const d = new Date(now);
+    if (m[2] === 'day') d.setDate(d.getDate() + n);
+    else if (m[2] === 'week') d.setDate(d.getDate() + 7 * n);
+    else if (m[2] === 'month') d.setMonth(d.getMonth() + n);
+    else d.setFullYear(d.getFullYear() + n);
+    return isoDate(d);
+  }
+  m = t.match(/\b(?:by|on|before)\s+(?:the\s+)?(\d{1,2})(?:st|nd|rd|th)\s+(?:day\s+)?of\s+(?:the\s+)?(?:following|next|each|every)\s+month\b/);
+  if (m) {
+    const d = new Date(now.getFullYear(), now.getMonth() + 1, +m[1]);
+    return isoDate(d);
+  }
+  return '';
+}
+
+function remindFrom(btn) {
+  const line = btn.closest('.ob-line');
+  const text = [...line.childNodes].filter(n => n !== btn && !(n.classList && n.classList.contains('ob-chip')))
+    .map(n => n.textContent).join('').trim().replace(/^[:\s]+/, '');
+  const msg = btn.closest('.row, .msg, .dws-paper');
+  const cite = (text.match(/\(([^()]*\b(?:s|section|reg|para)\b[^()]*)\)\s*\.?$/i) || [])[1]
+    || msg?.querySelector('.src-chip .t')?.textContent || '';
+  const topic = (typeof current !== 'undefined' && current?.title && current.title !== 'New chat') ? current.title + ': ' : '';
+  openReminder({ title: (topic + text.replace(/\s*\([^()]*\)\s*\.?$/, '')).slice(0, 160),
+                 due: guessDue(text), citation: cite,
+                 answer_id: msg?.dataset?.aid || null });
+}
+
+function openReminder(pre) {
+  pre = pre || {};
+  if (!authState.email) return openAuth('signup', 'Sign in to keep reminders and get emailed before a deadline.');
+  const today = isoDate(new Date());
+  modalWrap.classList.add('show');
+  modalBox.innerHTML = `<h3>Set a reminder
+    <button class="x" onclick="closeModal()">&times;</button></h3>
+    <div class="auth-body">
+      <label class="ck-l">What is due</label>
+      <input id="rm-title" maxlength="200" placeholder="e.g. File the monthly PAYE return" value="${esc(pre.title || '')}">
+      <label class="ck-l">Due date</label>
+      <input id="rm-due" type="date" min="${today}" value="${esc(pre.due || '')}">
+      ${pre.title && !pre.due ? '<p class="ck-note">The answer did not give a calendar date, so set the one that applies to you.</p>' : ''}
+      <label class="ck-l">Note (optional)</label>
+      <input id="rm-note" maxlength="1000" placeholder="e.g. Accountant prepares, I submit" value="">
+      ${pre.citation ? `<p class="ck-note">Source: ${esc(pre.citation)}</p>` : ''}
+      <div class="auth-err" id="rm-err"></div>
+      <button class="auth-submit" onclick="saveReminder(${JSON.stringify(pre.citation || '').replace(/"/g, '&quot;')}, ${JSON.stringify(pre.answer_id || null).replace(/"/g, '&quot;')})">Save reminder</button>
+      <p class="ck-note">You will see it in the bell a week before, and get an email a week before and on the day.</p>
+    </div>`;
+  setTimeout(() => document.getElementById(pre.title ? 'rm-due' : 'rm-title')?.focus(), 30);
+}
+
+async function saveReminder(citation, answerId) {
+  const title = document.getElementById('rm-title').value.trim();
+  const due = document.getElementById('rm-due').value;
+  const note = document.getElementById('rm-note').value.trim();
+  const err = document.getElementById('rm-err');
+  if (title.length < 3) { err.textContent = 'Say what is due.'; return; }
+  if (!due) { err.textContent = 'Pick the due date.'; return; }
+  try {
+    const r = await fetch('/api/reminders', { method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title, due, note, citation, answer_id: answerId }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(typeof d.detail === 'string' ? d.detail : (d.detail?.message || 'Could not save'));
+    closeModal();
+    toast(`Reminder set for ${fmtDue(due)}`);
+    if ('Notification' in window && Notification.permission === 'default')
+      Notification.requestPermission().catch(() => {});
+    refreshNotifs();
+  } catch (e) { err.textContent = e.message; }
+}
+
+function fmtDue(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+function dueLabel(it) {
+  if (it.status === 'done') return 'Done';
+  if (it.status === 'overdue') return `Overdue by ${-it.days} day${it.days === -1 ? '' : 's'}`;
+  if (it.status === 'today') return 'Due today';
+  if (it.status === 'soon') return `Due in ${it.days} day${it.days === 1 ? '' : 's'}`;
+  return fmtDue(it.due);
+}
+
+async function refreshNotifs() {
+  clearTimeout(notifTimer);
+  if (!authState.email) { notifState = { unread: 0, items: [] }; paintBell(); return; }
+  try {
+    const r = await fetch('/api/notifications');
+    if (r.ok) notifState = await r.json();
+  } catch (e) {}
+  paintBell();
+  pushDue();
+  notifTimer = setTimeout(refreshNotifs, 5 * 60 * 1000);
+}
+function paintBell() {
+  const n = document.getElementById('bell-n');
+  if (!n) return;
+  n.textContent = notifState.unread > 9 ? '9+' : (notifState.unread || '');
+  n.classList.toggle('on', notifState.unread > 0);
+  document.getElementById('bell')?.setAttribute('title',
+    notifState.unread ? `${notifState.unread} item${notifState.unread === 1 ? '' : 's'} need attention` : 'Reminders and alerts');
+}
+/* One browser notification per reminder per stage, while the app is open. */
+function pushDue() {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  let shown = {};
+  try { shown = JSON.parse(localStorage.getItem('rw-notified') || '{}'); } catch (e) {}
+  for (const it of notifState.items) {
+    if (it.kind !== 'reminder' || !['today', 'overdue'].includes(it.status)) continue;
+    const key = it.id + ':' + it.status;
+    if (shown[key]) continue;
+    shown[key] = Date.now();
+    try { new Notification('RegWise: ' + it.title, { body: dueLabel(it), tag: key }); } catch (e) {}
+  }
+  try { localStorage.setItem('rw-notified', JSON.stringify(shown)); } catch (e) {}
+}
+
+function openBell() {
+  if (!authState.email) return openAuth('signup', 'Sign in to keep reminders and watch instruments.');
+  modalWrap.classList.add('show');
+  const items = notifState.items || [];
+  modalBox.innerHTML = `<h3>Needs attention
+    <button class="x" onclick="closeModal()">&times;</button></h3>
+    <div class="auth-body">
+      ${items.length ? `<div class="rem-list">${items.map(it => it.kind === 'watch'
+        ? `<div class="rem-item watch"><span class="rem-st st-watch">Watch</span>
+             <div class="rem-main"><b>${esc(it.title)}</b><small>${it.new} new gazetted match${it.new === 1 ? '' : 'es'}</small></div>
+             <button class="linkbtn" onclick="openWatches()">Open</button></div>`
+        : remItemHTML(it, true)).join('')}</div>`
+        : `<p class="rem-empty">Nothing due in the next ${7} days. Deadlines in answers have a
+             <b>Remind me</b> button; watched instruments show here when something new is gazetted.</p>`}
+      <div class="rem-foot">
+        <button class="linkbtn" onclick="openReminders()">All reminders</button>
+        <button class="linkbtn" onclick="openReminder()">New reminder</button>
+      </div>
+    </div>`;
+  if (notifState.unread) {
+    fetch('/api/notifications/seen', { method: 'POST' }).then(() => { notifState.unread = 0; paintBell(); }).catch(() => {});
+  }
+}
+
+function remItemHTML(it, compact) {
+  return `<div class="rem-item ${it.status}" id="rem-${esc(it.id)}">
+    <span class="rem-st st-${it.status}">${esc(dueLabel(it))}</span>
+    <div class="rem-main"><b>${esc(it.title)}</b>
+      ${it.citation ? `<small>${esc(it.citation)}</small>` : ''}
+      ${!compact && it.note ? `<small>${esc(it.note)}</small>` : ''}</div>
+    <div class="rem-act">
+      ${it.status === 'done'
+        ? `<button class="linkbtn" onclick="setDone('${esc(it.id)}', false)">Reopen</button>`
+        : `<button class="linkbtn" onclick="setDone('${esc(it.id)}', true)">Done</button>`}
+      ${!compact ? `<button class="linkbtn danger" onclick="removeReminder('${esc(it.id)}')">Remove</button>` : ''}
+    </div></div>`;
+}
+
+async function openReminders() {
+  if (!authState.email) return openAuth('signup', 'Sign in to keep reminders.');
+  modalWrap.classList.add('show'); modalBox.classList.add('wide');
+  modalBox.innerHTML = `<h3>Reminders
+    <button class="x" onclick="closeModal()">&times;</button></h3>
+    <div class="auth-body">
+      <div class="rem-foot" style="margin:0 0 10px">
+        <span class="rem-help">Every deadline RegWise finds can become a reminder.
+          You get an email a week before and on the day.</span>
+        <button class="dws-btn primary" onclick="openReminder()">New reminder</button>
+      </div>
+      <div id="rem-all">Loading…</div>
+    </div>`;
+  await renderReminders();
+}
+async function renderReminders() {
+  const box = document.getElementById('rem-all');
+  if (!box) return;
+  let items = [];
+  try { const r = await fetch('/api/reminders'); if (r.ok) items = await r.json(); } catch (e) {}
+  if (!items.length) {
+    box.innerHTML = '<p class="rem-empty">No reminders yet. Ask about a filing or a licence, and use <b>Remind me</b> on the deadline line.</p>';
+    return;
+  }
+  const groups = [['overdue', 'Overdue'], ['today', 'Due today'], ['soon', 'Due this week'], ['later', 'Later'], ['done', 'Done']];
+  box.innerHTML = groups.map(([k, label]) => {
+    const g = items.filter(i => i.status === k);
+    return g.length ? `<div class="rem-g">${label}</div><div class="rem-list">${g.map(i => remItemHTML(i, false)).join('')}</div>` : '';
+  }).join('');
+}
+async function setDone(id, done) {
+  try {
+    await fetch('/api/reminders/update', { method: 'POST',
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, done }) });
+  } catch (e) {}
+  toast(done ? 'Marked done' : 'Reopened');
+  refreshNotifs();
+  if (document.getElementById('rem-all')) renderReminders(); else closeModal();
+}
+async function removeReminder(id) {
+  try {
+    await fetch('/api/reminders/remove', { method: 'POST',
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
+  } catch (e) {}
+  refreshNotifs(); renderReminders();
 }
 
 function openRefine(idx) {
@@ -3837,6 +4147,7 @@ async function refreshAuth() {
    gazetted matches */
 let watchNewCount = 0;
 async function checkWatchAlerts() {
+  refreshNotifs();
   if (authState.plan !== 'plus' && authState.plan !== 'pro') {
     watchNewCount = 0; return;
   }
@@ -4654,6 +4965,7 @@ window.addEventListener('appinstalled', () => {
 paintCaselaw();
 
 /* Deep links from the landing page: ?q=... asks, ?browse=1 opens catalogue */
+paintProfile();
 const params = new URLSearchParams(location.search);
 if (params.get('q')) {
   const q = params.get('q');

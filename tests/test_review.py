@@ -141,3 +141,73 @@ def test_review_stream_free_preview(monkeypatch):
     assert a.system == server.REVIEW_PROMPT
     assert "<document>" in a.question and "the employee" in a.question
     assert "the restraint clause" in a.question
+
+
+def test_review_quotes_checked_against_document():
+    doc = ("2. The Employer may terminate this\n   contract at any time "
+           "without “notice”.\n3. Salary is payable monthly.")
+    report = ('1. **[High] x**\n   - Clause: "terminate this contract at any '
+              'time without notice"\n2. **[Low] y**\n   - Clause: "payable '
+              'quarterly"\n')
+    out = server.review_quotes(report, doc)
+    assert out["quotes_checked"] == 2
+    assert out["quotes_unverified"] == ["payable quarterly"]
+
+
+def test_review_stream_reports_unverified_quotes(monkeypatch):
+    monkeypatch.setattr(server, "LawAgent", _FakeAgent)
+    r = client.post("/api/review/stream", json={"text": CONTRACT})
+    done = _events(r)[-1]
+    assert done["quotes_checked"] == 1 and done["quotes_unverified"] == []
+
+
+def _scan_pdf() -> bytes:
+    """A one-page PDF whose only content is an image: no text layer."""
+    from PIL import Image
+    import io as _io
+    buf = _io.BytesIO()
+    Image.new("RGB", (200, 100), "white").save(buf, "PDF")
+    return buf.getvalue()
+
+
+def test_scanned_pdf_uses_ocr(monkeypatch):
+    import config
+    monkeypatch.setattr(config, "CAIMEX_API_KEY", "sk-or-test")
+    calls = {}
+
+    class _Resp:
+        def __enter__(self): return self
+        def __exit__(self, *a): pass
+        def read(self):
+            return json.dumps({"pages": [{"index": 0, "markdown": CONTRACT}]}).encode()
+
+    def fake_open(req, timeout=0):
+        calls["url"] = req.full_url
+        calls["body"] = json.loads(req.data.decode())
+        return _Resp()
+    monkeypatch.setattr(server.urllib.request, "urlopen", fake_open)
+    r = _extract("scan.pdf", _scan_pdf())
+    assert r.status_code == 200, r.text
+    assert r.json()["ocr"] is True and "terminate" in r.json()["text"]
+    assert calls["url"].endswith("/v1/ocr")
+    assert calls["body"]["document"]["document_url"].startswith("data:application/pdf;base64,")
+
+
+def test_scanned_pdf_without_ocr_credits_is_explained(monkeypatch):
+    import config
+    monkeypatch.setattr(config, "CAIMEX_API_KEY", "sk-or-test")
+    import io as _io
+
+    def fake_open(req, timeout=0):
+        raise server.urllib.error.HTTPError(
+            req.full_url, 402, "Payment Required", {},
+            _io.BytesIO(b'{"detail":"OCR is billed per page. Add credits to use it."}'))
+    monkeypatch.setattr(server.urllib.request, "urlopen", fake_open)
+    r = _extract("scan.pdf", _scan_pdf())
+    assert r.status_code == 422 and "credits" in r.json()["detail"]
+
+
+def test_scanned_pdf_without_key_is_rejected(monkeypatch):
+    import config
+    monkeypatch.setattr(config, "CAIMEX_API_KEY", "")
+    assert _extract("scan.pdf", _scan_pdf()).status_code == 422
