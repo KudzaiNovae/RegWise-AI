@@ -21,15 +21,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#f7f8fb" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#131316" media="(prefers-color-scheme: dark)">
 <style>
   :root {
-    --bg: #f6f8f7; --ink: #0b1f2a; --muted: #71717a; --border: #e4e4e7;
-    --card: #ffffff; --accent: #0f766e; --accent-ink: #115e59;
-    --accent-soft: #e6f4f1; --gold: #b45309; --gold-soft: #fdf4e3;
-    --ring: rgba(20,184,166,.18);
-    --grad: linear-gradient(135deg, #0f766e, #10b981);
+    --bg: #f7f8fb; --ink: #0b1220; --muted: #71717a; --border: #e4e4e7;
+    --card: #ffffff; --accent: #2451d6; --accent-ink: #1e3fae;
+    --accent-soft: #eef2ff; --gold: #b45309; --gold-soft: #fdf4e3;
+    --ring: rgba(51,98,240,.18);
+    --grad: linear-gradient(135deg, #2451d6, #5b8cff);
     --shadow: 0 1px 3px rgba(0,0,0,.07);
     --shadow-lg: 0 14px 40px -12px rgba(0,0,0,.18);
   }
@@ -44,7 +44,7 @@
     content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
     background:
       radial-gradient(720px 480px at 88% -12%, var(--ring), transparent 70%),
-      radial-gradient(560px 420px at -12% 34%, rgba(16,185,129,.10), transparent 70%);
+      radial-gradient(560px 420px at -12% 34%, rgba(51,98,240,.10), transparent 70%);
   }
   a { color: inherit; text-decoration: none; }
   .serif { font-family: Fraunces, Georgia, serif; }
@@ -258,10 +258,10 @@
   @media (prefers-color-scheme: dark) {
     :root {
       --bg: #131316; --ink: #ececee; --muted: #9d9da6; --border: #27272c;
-      --card: #1a1a1f; --accent: #2dd4bf; --accent-ink: #5eead4;
-      --accent-soft: #10302b; --gold: #fbbf24; --gold-soft: #2d2413;
-      --ring: rgba(45,212,191,.22);
-      --grad: linear-gradient(135deg, #14b8a6, #34d399);
+      --card: #1a1a1f; --accent: #7aa2ff; --accent-ink: #a9c1ff;
+      --accent-soft: #16224a; --gold: #fbbf24; --gold-soft: #2d2413;
+      --ring: rgba(122,162,255,.22);
+      --grad: linear-gradient(135deg, #3b6cf5, #7aa2ff);
       --shadow: 0 1px 3px rgba(0,0,0,.4);
       --shadow-lg: 0 14px 40px -12px rgba(0,0,0,.6);
     }
@@ -304,54 +304,64 @@ if (Date.now() < Date.parse('2026-07-25T00:00:00+02:00') &&
 
 <div class="wrap">
 
-  <header class="hero-band">
-    <span class="eyebrow"><span class="dot"></span>
-      Free to start · English · chiShona · isiNdebele</span>
-    <h1>Stay <em>compliant</em> in Zimbabwe — every answer cited,
-      every deadline flagged</h1>
-    <p class="sub"><strong>RegWise AI</strong> reads the Acts, statutory
-      instruments and regulator notices that bind your business (ZIMRA,
-      RBZ, POTRAZ, NSSA, ZIMDEF), answers in plain language, cites the
-      exact section and calls out any deadline or penalty. If the law does
-      not answer your question, it says so instead of guessing.</p>
-    <div class="cta-row">
-      <a class="btn" href="/app.html">Ask RegWise AI &rarr;</a>
-      <a class="btn ghost" href="/caselaw.html">Search case law</a>
-      <a class="btn ghost" href="/app.html?browse=1">Browse the catalogue</a>
-    </div>
-    <div class="stats" id="stats">Constitution &middot; Acts of Parliament
-      &middot; Statutory Instruments &middot; General Notices &middot;
-      Gazettes &middot; Policies &middot; Court Judgments</div>
-    <div class="chips">
-      <a class="chip" href="/app.html?q=Check+my+business%3A+I+run+a+retail+shop+in+Harare+with+12+employees%2C+I+keep+customer+phone+numbers+and+I+am+VAT+registered.+List+the+licences%2C+registrations%2C+filings+and+data-protection+duties+that+apply+to+me%2C+with+the+section+and+any+deadline+or+penalty+for+each.">&#10003; Check my business</a>
-      <a class="chip" href="/app.html?q=Do+I+need+a+data+controller+licence+under+the+Cyber+and+Data+Protection+Act+and+SI+155+of+2024%3F">Data controller licence</a>
-      <a class="chip" href="/app.html?q=What+is+the+penalty+for+late+payment+of+PAYE+to+ZIMRA%3F">Late PAYE penalty</a>
-      <a class="chip" href="/app.html?q=What+notice+period+does+the+Labour+Act+require+to+terminate+an+employee%3F">Labour Act notice periods</a>
-      <a class="chip" href="/app.html?q=What+are+the+most+recent+statutory+instruments+that+affect+businesses%3F">Latest SIs for business</a>
-      <a class="chip" href="/app.html?q=What+are+an+employer%27s+NSSA+registration+and+contribution+obligations%3F">NSSA obligations</a>
-      <a class="chip" href="/app.html?draft=1">Draft a legal document</a>
-      <a class="chip" href="/caselaw.html">Browse court judgments</a>
+  <header class="hero">
+    <div class="hero-copy">
+      <span class="eyebrow"><span class="dot"></span>
+        Regulatory intelligence for Zimbabwean businesses</span>
+      <h1>Know every obligation. <em>Cite every answer.</em></h1>
+      <p class="sub">RegWise reads the Acts, statutory instruments and
+        regulator notices that bind your business, answers in plain
+        language with the exact section, and flags every deadline and
+        penalty. When the law is silent, it says so.</p>
+      <div class="cta-row">
+        <a class="btn" href="/app.html">Ask RegWise &rarr;</a>
+        <a class="btn ghost" href="/app.html?check=1">Check my business</a>
+      </div>
+      <div class="meta">
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Section-level citations</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>English, chiShona, isiNdebele</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Open-weight models via CAIMEx</span>
+      </div>
+      <div class="stats" id="stats"></div>
     </div>
 
-    <div class="demo">
-      <div class="bar"><i></i><i></i><i></i><span>RegWise AI</span></div>
-      <div class="body">
-        <div class="dq"><span class="who">You</span>
-          How much notice must I give before terminating an employee's
-          contract?</div>
-        <div class="da"><span class="who">RegWise</span>
-          <div>Under the Labour Act <span class="cite">[Chapter 28:01]</span>,
-          notice depends on your contract: <span class="cite">section
-          12(4)</span> requires <strong>3 months' notice</strong> for
-          contracts without a limit of time or of two years or more, 2 months
-          for one to two years, and less for shorter terms, and
-          termination itself is restricted by <span class="cite">section
-          12(4a)</span>&hellip;
-          <a class="try" href="/app.html?q=How+much+notice+must+I+give+before+terminating+an+employee%27s+contract%3F">
-            Ask the full question &rarr;</a></div></div>
+    <div class="pv" aria-hidden="true">
+      <div class="pv-bar"><i></i><i></i><i></i><b>Compliance workspace</b>
+        <span class="pv-modes"><span class="on">Ask</span><span>Watch</span><span>Check</span></span></div>
+      <div class="pv-body">
+        <div class="pv-chat">
+          <div class="pv-q">How much notice must I give to end an employee's contract?</div>
+          <div class="pv-a">Unless the contract or another enactment gives
+            longer, notice depends on the contract's length
+            <span class="c">Labour Act, s 12(4)</span>.</div>
+          <span class="ob-line deadline"><span class="ob-chip deadline">Deadline</span>3 months: no limit of time, or 2 years+</span>
+          <span class="ob-line deadline"><span class="ob-chip deadline">Deadline</span>2 months: 1 year to under 2 years</span>
+        </div>
+        <div class="pv-src">
+          <div class="h">Source</div>
+          <div class="t">Labour Act [Chapter 28:01]</div>
+          <div class="s">Section 12(4) · Notice of termination</div>
+          <p>&hellip; notice of termination of the contract of employment
+            to be given by either party shall be&mdash; <mark>(a) three
+            months in the case of a contract without limit of time or a
+            contract for a period of two years or more;</mark> (b) two
+            months in the case of a contract for a period of one year or
+            more but less than two years; &hellip;</p>
+        </div>
       </div>
+      <div class="pv-foot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>
+        Citation checked against the retrieved text</div>
     </div>
   </header>
+
+  <div class="try-row">
+    <span class="lbl">Try:</span>
+    <a class="chip" href="/app.html?q=Do+I+need+a+data+controller+licence+under+the+Cyber+and+Data+Protection+Act%3F">Data controller licence</a>
+    <a class="chip" href="/app.html?q=What+is+the+penalty+for+late+payment+of+PAYE+to+ZIMRA%3F">Late PAYE penalty</a>
+    <a class="chip" href="/app.html?q=What+are+an+employer%27s+NSSA+registration+and+contribution+obligations%3F">NSSA obligations</a>
+    <a class="chip" href="/app.html?q=What+are+the+most+recent+statutory+instruments+that+affect+businesses%3F">Latest SIs for business</a>
+    <a class="chip" href="/app.html?draft=1">Draft a contract or letter</a>
+  </div>
 
   <div class="coverage">
     <div class="lbl">Grounded in the instruments that bind businesses</div>
@@ -366,6 +376,8 @@ if (Date.now() < Date.parse('2026-07-25T00:00:00+02:00') &&
       <span>Manpower Planning and Development Act</span>
       <span>Customs and Excise Act</span>
       <span>Statutory Instruments</span>
+    </div>
+    <div class="items">
       <span class="reg">ZIMRA</span><span class="reg">RBZ</span>
       <span class="reg">POTRAZ</span><span class="reg">NSSA</span>
       <span class="reg">ZIMDEF</span>
@@ -373,53 +385,45 @@ if (Date.now() < Date.parse('2026-07-25T00:00:00+02:00') &&
   </div>
 
   <section class="sect" id="features">
+    <div class="kicker">How it works</div>
     <h2>Ask. Watch. Check.</h2>
-    <p class="plead">For owners, compliance officers, HR leads and
-      accountants: the law that binds your business, the regulator notices
-      that change it, and the obligations that apply to you.</p>
-    <div class="feat-grid">
-      <div class="feat"><div class="ic">&#128172;</div>
-        <h3>Ask: cited answers</h3>
-        <p>Plain-language answers with the exact section, SI or notice
-          cited, and the original text open beside the answer to verify.</p></div>
-      <div class="feat"><div class="ic">&#128276;</div>
-        <h3>Watch: amendment alerts</h3>
+    <p class="plead">Three ways into the same grounded engine, for the
+      owner, the compliance officer, the HR lead and the accountant.</p>
+    <div class="pillars">
+      <div class="pillar"><div class="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>01 · ASK</div>
+        <h3>Cited answers</h3>
+        <p>Ask a plain question about any Act, SI or regulator notice.
+          Every claim carries its section, with the original text beside it.</p>
+        <ul><li>Deadlines and penalties called out</li>
+          <li>Refuses when the sources are silent</li>
+          <li>English, chiShona and isiNdebele</li></ul></div>
+      <div class="pillar"><div class="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>02 · WATCH</div>
+        <h3>Amendment alerts</h3>
         <p>Watch the Acts and SIs your business relies on and get flagged
-          when a newly gazetted instrument amends or replaces them.</p></div>
-      <div class="feat"><div class="ic">&#9989;</div>
-        <h3>Check: your obligations</h3>
-        <p>Describe your business (sector, staff, turnover, data you hold)
-          and get the licences, registrations and filings that apply, each
-          with its source.</p></div>
-      <div class="feat"><div class="ic">&#9200;</div>
-        <h3>Deadlines and penalties, flagged</h3>
-        <p>Any date, period or penalty in the cited text is pulled out as
-          its own line, so the obligation is never buried in prose.</p></div>
-      <div class="feat"><div class="ic">&#127757;</div>
-        <h3>English, chiShona, isiNdebele</h3>
-        <p>Ask in any of the three; answers are retrieved from the English
-          legislation, so nothing is lost in translation.</p></div>
-      <div class="feat"><div class="ic">&#128737;&#65039;</div>
-        <h3>Refuses instead of guessing</h3>
-        <p>If the sources do not support an answer, RegWise says so.
-          Citations are checked against what was actually retrieved.</p></div>
+          when a newly gazetted instrument amends or replaces them.</p>
+        <ul><li>Watch by Act, SI or keyword</li>
+          <li>New matches flagged as the corpus updates</li>
+          <li>Up to 20 watches on Pro</li></ul></div>
+      <div class="pillar"><div class="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>03 · CHECK</div>
+        <h3>Your obligations</h3>
+        <p>Describe your business: sector, staff, turnover, data you hold.
+          Get the licences, registrations and filings that apply.</p>
+        <ul><li>Grouped by regulator</li>
+          <li>Each item with the section that imposes it</li>
+          <li>Unconfirmed items marked as such</li></ul></div>
     </div>
   </section>
 
   <section class="sect" id="enterprise">
+    <div class="kicker">Enterprise</div>
     <h2>Built for compliance teams</h2>
     <p class="plead">For the owner, the compliance officer, the HR lead and
       the accountant, and for the systems they already use.</p>
     <div class="trust">
-      <div><h3>Verifiable by design</h3>
-        <p>Hybrid vector and keyword retrieval keeps section numbers and
-          legal terms exact; every claim links to its source text.</p></div>
-      <div><h3>Your model, your jurisdiction</h3>
-        <p>Runs on open-weight models through the CAIMEx gateway, or on a
-          locally hosted model, so the stack can stay in Zimbabwe.</p></div>
-      <div><h3>API and exports</h3>
-        <p>Ask and search over a REST API, and export cited answers to
-          Word or PDF for the compliance file.</p></div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><h3>Verifiable by design</h3><p>Hybrid vector and keyword retrieval keeps section numbers exact; citations are checked against the retrieved text.</p></div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg><h3>Your model, your jurisdiction</h3><p>Runs on open-weight models through the CAIMEx gateway, or on a locally hosted model, so the stack can stay in Zimbabwe.</p></div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg><h3>REST API</h3><p>Ask and search over an authenticated API to put cited answers inside your own systems.</p></div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15h6"/></svg><h3>Exports and drafting</h3><p>Export cited answers to Word or PDF for the compliance file, and draft contracts and letters from the same sources.</p></div>
     </div>
   </section>
 

@@ -6,12 +6,12 @@
 <title>Developer docs | RegWise AI</title>
 <meta name="description" content="Use the RegWise AI API to query Zimbabwe's laws from your own software.">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#f7f8fb" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#131316" media="(prefers-color-scheme: dark)">
 <style>
   :root {
-    --bg: #f6f8f7; --ink: #0b1f2a; --muted: #71717a; --card: #ffffff;
-    --line: #e4e4e7; --accent: #0f766e;
+    --bg: #f7f8fb; --ink: #0b1220; --muted: #71717a; --card: #ffffff;
+    --line: #e4e4e7; --accent: #2451d6;
   }
   * { box-sizing: border-box; }
   body { font-family: Inter, -apple-system, "Segoe UI", Roboto, Arial,
@@ -24,14 +24,14 @@
   .mark { width: 34px; height: 34px; border-radius: 10px; color: #fff;
     display: flex; align-items: center; justify-content: center;
     font-size: 12px; font-weight: 800;
-    background: linear-gradient(135deg, #0f766e, #10b981); }
+    background: linear-gradient(135deg, #2451d6, #5b8cff); }
   h1 { font-size: 28px; margin: 0 0 6px; }
   h2 { font-size: 18px; margin: 30px 0 8px; }
   p, li, td { font-size: 14.5px; }
   a { color: var(--accent); }
-  code { background: #e6f4f1; border-radius: 6px; padding: 1px 6px;
+  code { background: #eef2ff; border-radius: 6px; padding: 1px 6px;
     font-size: 13px; }
-  pre { background: #0b1f2a; color: #e4e4e7; border-radius: 12px;
+  pre { background: #0b1220; color: #e4e4e7; border-radius: 12px;
     padding: 16px 18px; overflow-x: auto; font-size: 13px;
     line-height: 1.55; }
   pre code { background: none; padding: 0; color: inherit; }
@@ -44,21 +44,21 @@
   .back { display: inline-block; margin-top: 34px; padding: 11px 20px;
     color: #fff; border-radius: 12px; text-decoration: none;
     font-weight: 600; font-size: 14px;
-    background: linear-gradient(135deg, #0f766e, #10b981); }
+    background: linear-gradient(135deg, #2451d6, #5b8cff); }
 
   @media (prefers-color-scheme: dark) {
     :root {
       --bg: #131316; --ink: #ececee; --muted: #9d9da6;
       --line: #27272c; --border: #27272c; --card: #1a1a1f;
-      --accent: #2dd4bf; --accent-ink: #5eead4; --accent-soft: #10302b;
-      --ring: rgba(45,212,191,.3); --shadow: 0 1px 3px rgba(0,0,0,.4);
-      --grad: linear-gradient(135deg, #14b8a6, #34d399);
+      --accent: #7aa2ff; --accent-ink: #a9c1ff; --accent-soft: #16224a;
+      --ring: rgba(122,162,255,.3); --shadow: 0 1px 3px rgba(0,0,0,.4);
+      --grad: linear-gradient(135deg, #3b6cf5, #7aa2ff);
     }
   }
   html { color-scheme: light dark; }
 
   @media (prefers-color-scheme: dark) {
-    code { background: #10302b; }
+    code { background: #16224a; }
     pre code { background: none; }
     .note { background: #33290f; border-color: #6b5d33; color: #e7d9a8; }
     th { background: var(--card); }

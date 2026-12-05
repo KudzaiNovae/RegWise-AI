@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="theme-color" id="meta-theme" content="#f6f8f7">
+<meta name="theme-color" id="meta-theme" content="#f7f8fb">
 <title>RegWise | Zimbabwe's Constitution, Acts, statutory instruments and notices</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,17 +15,17 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.0/purify.min.js"></script>
 <style>
   :root {
-    --bg: #f6f8f7;
+    --bg: #f7f8fb;
     --side-bg: #f4f4f5;
-    --ink: #0b1f2a;
+    --ink: #0b1220;
     --muted: #71717a;
     --border: #e4e4e7;
     --user-bubble: #f1f1f4;
     --hover: #ebebee;
-    --accent: #0f766e;
-    --accent-2: #10b981;
-    --accent-soft: #e6f4f1;
-    --accent-ink: #115e59;
+    --accent: #2451d6;
+    --accent-2: #5b8cff;
+    --accent-soft: #eef2ff;
+    --accent-ink: #1e3fae;
     --gold: #b45309;
     --gold-soft: #fdf4e3;
     --card: #ffffff;
@@ -34,9 +34,9 @@
     --code-bg: #f4f4f5;
     --error-bg: #fdf3f3;
     --error-border: #e2b4b4;
-    --ring: rgba(20,184,166,.18);
-    --grad: linear-gradient(135deg, #0f766e, #10b981);
-    --glow: 0 4px 16px rgba(20,184,166,.30);
+    --ring: rgba(51,98,240,.18);
+    --grad: linear-gradient(135deg, #2451d6, #5b8cff);
+    --glow: 0 4px 16px rgba(51,98,240,.30);
   }
   [data-theme="dark"] {
     --bg: #131316;
@@ -46,10 +46,10 @@
     --border: #27272c;
     --user-bubble: #232329;
     --hover: #1e1e23;
-    --accent: #2dd4bf;
-    --accent-2: #34d399;
-    --accent-soft: #10302b;
-    --accent-ink: #5eead4;
+    --accent: #7aa2ff;
+    --accent-2: #7aa2ff;
+    --accent-soft: #16224a;
+    --accent-ink: #a9c1ff;
     --gold: #fbbf24;
     --gold-soft: #2d2413;
     --card: #1a1a1f;
@@ -58,9 +58,9 @@
     --code-bg: #232328;
     --error-bg: #3a2727;
     --error-border: #7a4444;
-    --ring: rgba(45,212,191,.22);
-    --grad: linear-gradient(135deg, #14b8a6, #34d399);
-    --glow: 0 4px 16px rgba(20,184,166,.45);
+    --ring: rgba(122,162,255,.22);
+    --grad: linear-gradient(135deg, #3b6cf5, #7aa2ff);
+    --glow: 0 4px 16px rgba(51,98,240,.45);
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0;
@@ -946,17 +946,17 @@
     background: var(--accent-soft); border-radius: 6px; padding: 2px 7px;
     flex-shrink: 0; min-width: 34px; text-align: center;
   }
-  .b-badge.act { color: #047857; background: rgba(16,185,129,.14); }
+  .b-badge.act { color: #1e3fae; background: rgba(51,98,240,.12); }
   .b-badge.gn { color: #b45309; background: rgba(245,158,11,.15); }
   .b-badge.gazette { color: #be185d; background: rgba(236,72,153,.13); }
   .b-badge.policy { color: #0e7490; background: rgba(6,182,212,.13); }
   .b-badge.constitution { color: #fff; background: var(--grad); }
-  [data-theme="dark"] .b-badge.act { color: #34d399; }
+  [data-theme="dark"] .b-badge.act { color: #7aa2ff; }
   [data-theme="dark"] .b-badge.gn { color: #fbbf24; }
   [data-theme="dark"] .b-badge.gazette { color: #f472b6; }
   [data-theme="dark"] .b-badge.policy { color: #22d3ee; }
-  .b-badge.report { color: #b45309; background: rgba(16,185,129,.13); }
-  [data-theme="dark"] .b-badge.report { color: #34d399; }
+  .b-badge.report { color: #b45309; background: rgba(51,98,240,.13); }
+  [data-theme="dark"] .b-badge.report { color: #7aa2ff; }
   .b-item .act-btn {
     font-size: 12px; color: var(--accent);
     border: 1px solid var(--border); border-radius: 7px;
@@ -970,9 +970,9 @@
     color: #b45309; background: rgba(245,158,11,.13);
     border-radius: 6px; padding: 2px 7px; flex-shrink: 0; cursor: help;
   }
-  .vintage.fresh { color: #047857; background: rgba(16,185,129,.12); }
+  .vintage.fresh { color: #15803d; background: rgba(22,163,74,.12); }
   [data-theme="dark"] .vintage { color: #fbbf24; }
-  [data-theme="dark"] .vintage.fresh { color: #34d399; }
+  [data-theme="dark"] .vintage.fresh { color: #7aa2ff; }
   .md .vintage { margin-left: 8px; vertical-align: middle; }
 
   /* ---------- Language ---------- */
@@ -1356,7 +1356,7 @@ function applyTheme(t, persist) {
   document.getElementById('theme-icon').innerHTML =
     t === 'dark' ? '&#9788;' : '&#9789;';
   document.getElementById('meta-theme').content =
-    t === 'dark' ? '#131316' : '#f6f8f7';
+    t === 'dark' ? '#131316' : '#f7f8fb';
   if (persist) localStorage.setItem(LS_THEME, t);
 }
 function toggleTheme() {
@@ -4072,6 +4072,9 @@ if (params.get('q')) {
 } else if (params.get('draft')) {
   history.replaceState(null, '', '/app.html');
   setTimeout(() => openDraft(), 300);
+} else if (params.get('check')) {
+  history.replaceState(null, '', '/app.html');
+  setTimeout(() => setMode('check'), 300);
 }
 </script>
 </body>
