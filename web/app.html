@@ -1201,12 +1201,14 @@
       <span class="mode-pills" role="tablist" aria-label="Mode">
         <button class="on" id="mode-ask" onclick="setMode('ask')"
                 title="Ask a cited compliance question">Ask</button>
-        <button id="mode-watch" onclick="setMode('watch')"
-                title="Amendment alerts for the Acts and SIs you rely on">Watch</button>
         <button id="mode-check" onclick="setMode('check')"
                 title="List the obligations that apply to your business">Check</button>
+        <button id="mode-review" onclick="setMode('review')"
+                title="Review a contract or legal document against the law">Review</button>
         <button id="mode-draft" onclick="setMode('draft')"
                 title="Draft a contract, letter or resolution from the law">Draft</button>
+        <button id="mode-watch" onclick="setMode('watch')"
+                title="Amendment alerts for the Acts and SIs you rely on">Watch</button>
       </span>
       <span style="flex:1"></span>
       <button class="top-btn" id="cl-toggle" onclick="toggleCaselaw()"
@@ -1248,6 +1250,7 @@
     <!-- Drafting workspace: brief on the left, document on the right.
          Shown in place of the chat when the Draft mode is on. -->
     <section id="draft-ws" aria-label="Drafting workspace"></section>
+    <section id="review-ws" aria-label="Document review"></section>
   </div>
 
   <aside id="workpane">
@@ -1520,12 +1523,18 @@ function vintageChip(v) {
    for the obligations that apply. All three use the same grounded
    pipeline, so every obligation still carries its section. */
 function setMode(m) {
-  for (const k of ['ask', 'watch', 'check', 'draft'])
+  for (const k of ['ask', 'watch', 'check', 'review', 'draft'])
     document.getElementById('mode-' + k)?.classList.toggle('on', k === m);
-  document.getElementById('content').classList.toggle('drafting', m === 'draft');
+  const content = document.getElementById('content');
+  content.classList.toggle('drafting', m === 'draft');
+  content.classList.toggle('reviewing', m === 'review');
   if (m === 'draft') {
     document.getElementById('top-title').textContent = 'Drafting';
     return renderDraftWS();
+  }
+  if (m === 'review') {
+    document.getElementById('top-title').textContent = 'Document review';
+    return renderReviewWS();
   }
   paintTitle();
   if (m === 'watch') {
@@ -1638,6 +1647,7 @@ function welcomeHTML() {
     <div class="suggest" id="suggest-list">${suggestHTML()}</div>
     <div class="welcome-alt">
       <button onclick="checkBusiness()">Not sure what applies? Check my business</button>
+      <button onclick="setMode('review')">Review a contract</button>
       <button onclick="openDraft()">Draft a document</button>
       <button onclick="openBrowse()">Browse the library</button>
     </div>
@@ -2602,53 +2612,58 @@ const ICON = {
   spark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/></svg>',
 };
 
+const DWS_GROUPS = [
+  ['Business', ['contract', 'lease', 'resolution', 'demand', 'opinion']],
+  ['Court', ['application', 'summons', 'plea', 'heads', 'affidavit']],
+  ['Personal', ['will']],
+];
+let dwsTplOpen = false;
+
 function renderDraftWS() {
   const ws = document.getElementById('draft-ws');
   const firm = localStorage.getItem('onegov-firm') || '';
   const paid = authState.plan === 'plus' || authState.plan === 'pro';
   ws.innerHTML = `
     <div class="dws-brief">
-      <h2 class="dws-h">New draft</h2>
-      <p class="dws-lead">RegWise researches the governing Acts and SIs,
-        then writes a first draft with citations for you to review.</p>
+      <div class="dws-scrollarea">
+        <h2 class="dws-h">New draft</h2>
+        <p class="dws-lead">Pick a template and describe the matter.
+          RegWise researches the governing law, then drafts with citations.</p>
 
-      <label class="dws-l" for="dws-type">Document</label>
-      <select id="dws-type" class="dws-in" onchange="dwsSetType(this.value)">
-        ${DRAFT_GROUPS.map(([g, keys]) => `<optgroup label="${esc(g)}">` +
-          keys.map(k => `<option value="${k}"${k === dws.type ? ' selected' : ''}>${esc(DRAFT_LABELS[k])}</option>`).join('')
-          + `</optgroup>`).join('')}
-      </select>
-      <div class="dws-desc" id="dws-desc"></div>
+        <div class="dws-l">Template</div>
+        <button type="button" class="tpl-current" id="tpl-current" onclick="dwsToggleTpl()"></button>
+        <div class="tpl-list" id="tpl-list"></div>
 
-      <label class="dws-l" for="dws-facts">The matter</label>
-      <div class="dws-needs" id="dws-needs"></div>
-      <textarea id="dws-facts" class="dws-in dws-ta" rows="8"
-        placeholder="Parties, amounts, dates and what you want the document to achieve."
-        oninput="dws.facts=this.value; dwsHint()"
-        onkeydown="if ((event.ctrlKey||event.metaKey) && event.key==='Enter') { event.preventDefault(); dwsGenerate(); }"
-        >${esc(dws.facts)}</textarea>
-      <div class="draft-hint" id="dws-hint"></div>
-      <div class="dws-ex" id="dws-ex"></div>
+        <div class="dws-l dws-l-row"><label for="dws-facts">The matter</label>
+          <span class="meter" title="How complete the brief is"><i id="dws-meter"></i></span></div>
+        <div class="dws-needs" id="dws-needs"></div>
+        <textarea id="dws-facts" class="dws-in dws-ta" rows="9"
+          placeholder="Parties, amounts, dates and what the document must achieve."
+          oninput="dws.facts=this.value; dwsHint()"
+          onkeydown="if ((event.ctrlKey||event.metaKey) && event.key==='Enter') { event.preventDefault(); dwsGenerate(); }"
+          >${esc(dws.facts)}</textarea>
+        <div class="dws-row"><span class="draft-hint" id="dws-hint"></span>
+          <button type="button" class="linkbtn" onclick="dwsExample()">Use an example</button></div>
 
-      <details class="dws-more">
-        <summary>Letterhead and signature details</summary>
-        <textarea id="dws-firm" class="dws-in dws-ta" rows="2"
-          placeholder="e.g. Moyo &amp; Partners, 12 Samora Machel Ave, Harare">${esc(firm)}</textarea>
-      </details>
-
-      <div class="auth-err" id="dws-err"></div>
-      <button class="dws-go" id="dws-go" onclick="dwsGenerate()">${ICON.spark}
-        <span>Generate draft</span></button>
-      <div class="dws-kbd">Ctrl + Enter to generate</div>
-      ${paid ? '' : `<p class="dws-note">Free accounts get a preview.
-        <a href="#" onclick="openUpgrade();return false">Plus and Pro</a>
-        get the full draft and Word export.</p>`}
+        <details class="dws-more">
+          <summary>Letterhead and signature</summary>
+          <textarea id="dws-firm" class="dws-in dws-ta" rows="2"
+            placeholder="e.g. Moyo &amp; Partners, 12 Samora Machel Ave, Harare">${esc(firm)}</textarea>
+        </details>
+        <div class="auth-err" id="dws-err"></div>
+      </div>
+      <div class="dws-foot">
+        <button class="dws-go" id="dws-go" onclick="dwsGenerate()"></button>
+        <div class="dws-kbd">${paid ? 'Ctrl + Enter to generate'
+          : 'Free accounts get a preview. <a href="#" onclick="openUpgrade();return false">Upgrade</a> for the full draft.'}</div>
+      </div>
     </div>
 
     <div class="dws-doc">
       <div class="dws-bar">
         <div class="dws-title"><span id="dws-title"></span>
-          <span class="dws-status" id="dws-status"></span></div>
+          <span class="ws-pill" id="dws-status"></span></div>
+        <span class="ws-meta" id="dws-words"></span>
         <div class="dws-actions">
           <button class="dws-btn" onclick="dwsCopy(this)" id="dws-copy">${ICON.copy}Copy</button>
           <button class="dws-btn" onclick="dwsExport('docx', this)" id="dws-docx">${ICON.down}Word</button>
@@ -2662,32 +2677,42 @@ function renderDraftWS() {
       </div>
       <div class="dws-refine">
         <input id="dws-refine" class="dws-in"
-          placeholder="Request changes, e.g. make payment due in 7 days and add interest"
+          placeholder="Ask for changes, e.g. make payment due in 7 days and add interest"
           onkeydown="if (event.key==='Enter') dwsRefine()">
         <button class="dws-btn primary" onclick="dwsRefine()">Revise</button>
       </div>
     </div>`;
   dwsSetType(dws.type, true);
-  dwsPaint();
+}
+
+function dwsToggleTpl(force) {
+  dwsTplOpen = force === undefined ? !dwsTplOpen : force;
+  document.getElementById('tpl-list').classList.toggle('open', dwsTplOpen);
+  document.getElementById('tpl-current').classList.toggle('open', dwsTplOpen);
 }
 
 function dwsSetType(k, keep) {
   dws.type = k; draftType = k;
-  document.getElementById('dws-desc').textContent = DRAFT_DESC[k] || '';
+  document.getElementById('tpl-current').innerHTML =
+    `${ICON.doc}<span><b>${esc(DRAFT_LABELS[k])}</b><small>${esc(DRAFT_DESC[k] || '')}</small></span>
+     <i>${dwsTplOpen ? 'Close' : 'Change'}</i>`;
+  document.getElementById('tpl-list').innerHTML = DWS_GROUPS.map(([g, keys]) =>
+    `<div class="tpl-g">${g}</div>` + keys.map(t =>
+      `<button type="button" class="tpl${t === k ? ' on' : ''}" onclick="dwsSetType('${t}'); dwsToggleTpl(false)">
+         <b>${esc(DRAFT_LABELS[t])}</b><small>${esc(DRAFT_DESC[t] || '')}</small></button>`).join('')).join('');
   document.getElementById('dws-needs').innerHTML = (DRAFT_NEEDS[k] || []).length
-    ? 'Include: ' + DRAFT_NEEDS[k].map(esc).join(' &middot; ') : '';
-  document.getElementById('dws-ex').innerHTML = (DRAFT_EXAMPLES[k] || [])
-    .slice(0, 2).map((ex, i) => `<button type="button" onclick="dwsExample(${i})">
-       ${esc(ex)}</button>`).join('');
+    ? (DRAFT_NEEDS[k]).map(n => `<span>${esc(n)}</span>`).join('') : '';
   if (!keep) dwsSave();
   dwsHint(); dwsPaint();
 }
 
-function dwsExample(i) {
-  const ex = (DRAFT_EXAMPLES[dws.type] || [])[i];
-  if (!ex) return;
+let dwsExIdx = 0;
+function dwsExample() {
+  const list = DRAFT_EXAMPLES[dws.type] || [];
+  if (!list.length) return;
   const ta = document.getElementById('dws-facts');
-  ta.value = dws.facts = ex; ta.focus(); dwsHint();
+  ta.value = dws.facts = list[dwsExIdx++ % list.length];
+  ta.focus(); dwsHint();
 }
 
 function dwsHint() {
@@ -2696,11 +2721,16 @@ function dwsHint() {
   const v = (dws.facts || '').trim(), n = v.length;
   const needsFigure = MONEY_TYPES.has(dws.type) && !/\d/.test(v);
   hint.textContent = !n ? '' : n < DRAFT_MIN_FACTS
-    ? 'Keep going: name the parties, the amounts and the dates.'
-    : needsFigure ? 'Add the amount and dates, or the draft will leave blanks.'
-    : n < 120 ? 'Good start. More detail gives a more useful draft.'
-    : 'Good detail.';
+    ? 'Name the parties, amounts and dates.'
+    : needsFigure ? 'Add the amount and dates, or the draft leaves blanks.'
+    : n < 120 ? 'Good start. More detail, better draft.' : 'Good detail.';
   hint.classList.toggle('ok', n >= 120 && !needsFigure);
+  const meter = document.getElementById('dws-meter');
+  if (meter) {
+    const pct = Math.min(100, Math.round(n / 2.4)) * (needsFigure ? .6 : 1);
+    meter.style.width = pct + '%';
+    meter.className = pct >= 100 ? 'ok' : pct >= 40 ? 'mid' : '';
+  }
 }
 
 function dwsPaint() {
@@ -2709,19 +2739,23 @@ function dwsPaint() {
   document.getElementById('dws-title').textContent = DRAFT_LABELS[dws.type] || 'Document';
   const has = !!dws.text;
   paper.classList.toggle('empty', !has && !dws.running);
-  paper.innerHTML = has ? md(dws.text)
-    + (dws.running ? '<span class="cursor-blink"></span>' : '')
-    : dws.running ? '<div class="dws-skel"><i></i><i></i><i></i><i></i><i></i></div>'
-    : `<div class="dws-empty">${ICON.doc}
-         <b>Your draft appears here</b>
-         <span>Choose a document, describe the matter and generate.
-           Every legal point is cited to the Act or SI it comes from.</span></div>`;
+  const today = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  paper.innerHTML = has
+    ? `<div class="paper-head"><span>Draft</span><span>${today}</span></div>` + md(dws.text)
+      + (dws.running ? '<span class="cursor-blink"></span>' : '')
+    : dws.running ? '<div class="dws-skel"><i></i><i></i><i></i><i></i><i></i><i></i></div>'
+    : `<div class="dws-empty">
+         <ol class="steps">
+           <li><b>Choose a template</b><span>Contract, lease, resolution, letter of demand and more.</span></li>
+           <li><b>Describe the matter</b><span>Parties, amounts, dates, and what it must achieve.</span></li>
+           <li><b>Review and export</b><span>Every legal point is cited. Ask for changes, then download Word or PDF.</span></li>
+         </ol></div>`;
   if (dws.truncated && has && !dws.running)
     paper.innerHTML += `<div class="dws-trunc">This is a preview.
       <a href="#" onclick="openUpgrade();return false">Upgrade to Plus or Pro</a>
       for the full document and Word export.</div>`;
   document.getElementById('dws-trail').innerHTML = dws.searches.length
-    ? `<span class="lbl">Researched:</span>` + dws.searches.map(q =>
+    ? `<span class="lbl">Researched</span>` + dws.searches.map(q =>
         `<span class="search-tag">${stepTag(q)}</span>`).join('') : '';
   document.getElementById('dws-sources').innerHTML = (dws.sources || []).length
     ? `<div class="dws-sh">Sources</div>` + dws.sources.slice(0, 8).map(s =>
@@ -2730,15 +2764,18 @@ function dwsPaint() {
            ${ICON.doc}<span class="t">${esc(s.instrument)}</span>
            ${s.citation ? `<span class="c">${esc(s.citation)}</span>` : ''}</button>`).join('')
     : '';
+  const words = has ? dws.text.trim().split(/\s+/).length : 0;
+  document.getElementById('dws-words').textContent = words ? words.toLocaleString() + ' words' : '';
   const canExport = has && dws.aid && !dws.truncated && !dws.running;
   for (const id of ['dws-docx', 'dws-pdf']) document.getElementById(id).disabled = !canExport;
   document.getElementById('dws-copy').disabled = !has || dws.running;
   const go = document.getElementById('dws-go');
   if (go) go.innerHTML = dws.running ? '<span class="pay-spin"></span><span>Stop</span>'
-                                     : ICON.spark + '<span>Generate draft</span>';
-  document.getElementById('dws-status').textContent = dws.running
-    ? (dws.text ? 'Writing…' : 'Researching the law…')
-    : has ? (dws.truncated ? 'Preview' : 'Draft ready for review') : '';
+    : ICON.spark + `<span>${has ? 'Generate again' : 'Generate draft'}</span>`;
+  const st = document.getElementById('dws-status');
+  st.textContent = dws.running ? (dws.text ? 'Writing' : 'Researching')
+    : has ? (dws.truncated ? 'Preview' : 'Ready for review') : '';
+  st.className = 'ws-pill' + (dws.running ? ' live' : has ? ' ok' : '');
 }
 
 function dwsGenerate() {
@@ -2817,6 +2854,289 @@ function dwsCopy(btn) {
   navigator.clipboard?.writeText(dws.text).then(() => toast('Draft copied'));
 }
 function dwsExport(fmt, btn) { if (dws.aid) exportMsg(dws.aid, fmt, btn); }
+
+/* ================= Document review =================
+   Upload (PDF/DOCX/TXT, extracted server-side) or paste; the agent
+   researches the governing law and returns a structured report. Issues
+   quote the clause verbatim, so "Show in document" can find it. */
+const RWS_KEY = 'rw-review';
+const rws = { name: '', text: '', side: '', focus: '', report: '', aid: null,
+              sources: [], searches: [], truncated: false, running: false,
+              abort: null, paste: false };
+try {
+  const saved = JSON.parse(localStorage.getItem(RWS_KEY) || '{}');
+  for (const k of ['name', 'text', 'side', 'focus', 'report', 'aid', 'sources', 'searches', 'truncated'])
+    if (saved[k] !== undefined) rws[k] = saved[k];
+} catch (e) {}
+function rwsSave() {
+  try {
+    localStorage.setItem(RWS_KEY, JSON.stringify({ name: rws.name, text: rws.text,
+      side: rws.side, focus: rws.focus, report: rws.report, aid: rws.aid,
+      sources: rws.sources, searches: rws.searches, truncated: rws.truncated }));
+  } catch (e) {}
+}
+const UPLOAD_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15l3-3 3 3"/></svg>';
+
+function renderReviewWS() {
+  const ws = document.getElementById('review-ws');
+  const words = rws.text ? rws.text.trim().split(/\s+/).length : 0;
+  ws.innerHTML = `
+    <div class="rws-doc">
+      <div class="dws-bar">
+        <div class="dws-title"><span>${esc(rws.name || (rws.text ? 'Pasted document' : 'Document'))}</span></div>
+        <span class="ws-meta">${words ? words.toLocaleString() + ' words' : ''}</span>
+        <div class="dws-actions">${rws.text
+          ? `<button class="dws-btn" onclick="rwsClear()">Replace document</button>` : ''}</div>
+      </div>
+      <div class="dws-scroll" id="rws-docscroll">${rws.text
+        ? `<article class="dws-paper rws-paper" id="rws-paper"></article>`
+        : rwsDropHTML()}</div>
+    </div>
+    <div class="rws-side">
+      <div class="dws-bar">
+        <div class="dws-title"><span>Review</span><span class="ws-pill" id="rws-status"></span></div>
+        <div class="dws-actions">
+          <button class="dws-btn" id="rws-copy" onclick="rwsCopy()">${ICON.copy}Copy</button>
+          <button class="dws-btn" id="rws-docx" onclick="rws.aid && exportMsg(rws.aid, 'docx', this)">${ICON.down}Word</button>
+        </div>
+      </div>
+      <div class="rws-form">
+        <div class="rws-fields">
+          <label><span>Reviewing for</span>
+            <input class="dws-in" id="rws-side" placeholder="e.g. the employer, the tenant"
+              value="${esc(rws.side)}" oninput="rws.side=this.value"></label>
+          <label><span>Anything specific?</span>
+            <input class="dws-in" id="rws-focus" placeholder="e.g. termination, payment in USD"
+              value="${esc(rws.focus)}" oninput="rws.focus=this.value"></label>
+        </div>
+        <button class="dws-go" id="rws-go" onclick="rwsRun()"></button>
+        <div class="auth-err" id="rws-err"></div>
+      </div>
+      <div class="dws-trail" id="rws-trail"></div>
+      <div class="dws-scroll rws-reportscroll"><div class="rws-report md" id="rws-report"></div></div>
+    </div>`;
+  rwsPaintDoc(); rwsPaint();
+}
+
+function rwsDropHTML() {
+  return `<div class="rws-drop" id="rws-drop"
+      ondragover="event.preventDefault(); this.classList.add('over')"
+      ondragleave="this.classList.remove('over')"
+      ondrop="event.preventDefault(); this.classList.remove('over'); rwsFile(event.dataTransfer.files[0])">
+      ${rws.paste ? `
+        <textarea id="rws-paste" class="dws-in dws-ta" rows="14"
+          placeholder="Paste the contract or document text here"></textarea>
+        <div class="rws-drop-actions">
+          <button class="dws-btn primary" onclick="rwsUsePaste()">Use this text</button>
+          <button class="linkbtn" onclick="rws.paste=false; renderReviewWS()">Upload a file instead</button>
+        </div>` : `
+        ${UPLOAD_ICON}
+        <b>Drop a contract or legal document here</b>
+        <span>PDF, Word (.docx) or text, up to 5 MB</span>
+        <div class="rws-drop-actions">
+          <button class="dws-btn primary" onclick="document.getElementById('rws-file').click()">Choose file</button>
+          <button class="linkbtn" onclick="rws.paste=true; renderReviewWS()">Paste text instead</button>
+        </div>
+        <input type="file" id="rws-file" hidden accept=".pdf,.docx,.txt,.md"
+          onchange="rwsFile(this.files[0])">
+        <small>Use documents you are allowed to share. The text is sent for review and not added to the library.</small>`}
+      <div class="auth-err" id="rws-uperr"></div>
+    </div>`;
+}
+
+async function rwsFile(f) {
+  if (!f) return;
+  const err = document.getElementById('rws-uperr');
+  const drop = document.getElementById('rws-drop');
+  drop?.classList.add('loading');
+  try {
+    const r = await fetch('/api/review/extract', { method: 'POST',
+      headers: { 'X-Filename': f.name, 'Content-Type': 'application/octet-stream' }, body: f });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Upload failed');
+    Object.assign(rws, { name: data.name, text: data.text, report: '', aid: null,
+                         sources: [], searches: [], truncated: false });
+    rwsSave(); renderReviewWS();
+    if (data.truncated) toast('Long document: only the first 60,000 characters will be reviewed', 4000);
+  } catch (e) {
+    if (err) err.textContent = e.message || String(e);
+  } finally { drop?.classList.remove('loading'); }
+}
+
+function rwsUsePaste() {
+  const v = (document.getElementById('rws-paste').value || '').trim();
+  if (v.length < 200) {
+    document.getElementById('rws-uperr').textContent = 'Paste the full document (at least a few paragraphs).';
+    return;
+  }
+  Object.assign(rws, { name: '', text: v.slice(0, 60000), report: '', aid: null,
+                       sources: [], searches: [], truncated: false, paste: false });
+  rwsSave(); renderReviewWS();
+}
+
+function rwsClear() {
+  if (rws.running) rws.abort?.abort();
+  Object.assign(rws, { name: '', text: '', report: '', aid: null, sources: [],
+                       searches: [], truncated: false });
+  rwsSave(); renderReviewWS();
+}
+
+function rwsPaintDoc(hlQuote) {
+  const paper = document.getElementById('rws-paper');
+  if (!paper) return;
+  const paras = rws.text.split(/\n{1,}/).map(t => t.trim()).filter(Boolean);
+  let re = null;
+  if (hlQuote) {
+    const words = hlQuote.replace(/[“”"]/g, '').trim().split(/\s+/).slice(0, 14)
+      .map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    if (words.length) re = new RegExp(words.join('\\s+'), 'i');
+  }
+  let found = false;
+  paper.innerHTML = paras.map(t => {
+    const m = (!found && re) ? t.match(re) : null;
+    if (!m) return `<p>${esc(t)}</p>`;
+    found = true;
+    return `<p>${esc(t.slice(0, m.index))}<mark id="rws-hl">${esc(m[0])}</mark>${esc(t.slice(m.index + m[0].length))}</p>`;
+  }).join('');
+  if (hlQuote) {
+    const el = document.getElementById('rws-hl');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    else toast('Could not find that wording in the document');
+  }
+}
+
+/* Turn the report markdown into the review layout: a risk banner,
+   severity counts, and issue cards that can point at their clause. */
+function rwsDecorate(box) {
+  const first = [...box.querySelectorAll('p')].find(p => /^\s*Overall risk\s*:/i.test(p.textContent));
+  if (first) {
+    const m = first.textContent.match(/Overall risk\s*:\s*(High|Medium|Low)/i);
+    const lvl = m ? m[1].toLowerCase() : 'medium';
+    const why = first.textContent.replace(/^\s*Overall risk\s*:\s*(High|Medium|Low)\s*[.:,—-]?\s*/i, '');
+    const banner = document.createElement('div');
+    banner.className = 'risk risk-' + lvl;
+    banner.innerHTML = `<div class="risk-l">Overall risk</div>
+      <div class="risk-v">${lvl[0].toUpperCase() + lvl.slice(1)}</div>
+      <div class="risk-why">${esc(why)}</div>`;
+    first.replaceWith(banner);
+  }
+  box.querySelectorAll('p').forEach(p => {
+    if (p.children.length === 1 && p.firstElementChild.tagName === 'STRONG'
+        && p.textContent.trim() === p.firstElementChild.textContent.trim())
+      p.classList.add('rsec');
+  });
+  const counts = { high: 0, medium: 0, low: 0 };
+  box.querySelectorAll('ol > li').forEach(li => {
+    const strong = li.querySelector('strong');
+    const m = strong && strong.textContent.match(/^\s*\[(High|Medium|Low)\]\s*/i);
+    if (!m) return;
+    const lvl = m[1].toLowerCase();
+    counts[lvl]++;
+    li.classList.add('issue', 'iss-' + lvl);
+    strong.innerHTML = `<span class="sev sev-${lvl}">${m[1][0].toUpperCase() + m[1].slice(1).toLowerCase()}</span>`
+      + esc(strong.textContent.replace(m[0], ''));
+    const clause = [...li.querySelectorAll('li')].find(x => /^\s*Clause\s*:/i.test(x.textContent));
+    if (clause) {
+      const q = clause.textContent.replace(/^\s*Clause\s*:\s*/i, '').trim();
+      clause.classList.add('clause');
+      const b = document.createElement('button');
+      b.className = 'linkbtn'; b.textContent = 'Show in document';
+      b.onclick = () => rwsPaintDoc(q);
+      clause.appendChild(b);
+    }
+  });
+  const total = counts.high + counts.medium + counts.low;
+  const banner = box.querySelector('.risk');
+  if (total && banner) {
+    const c = document.createElement('div');
+    c.className = 'risk-counts';
+    c.innerHTML = ['high', 'medium', 'low'].filter(k => counts[k]).map(k =>
+      `<span class="sev sev-${k}">${counts[k]} ${k}</span>`).join('');
+    banner.appendChild(c);
+  }
+}
+
+function rwsPaint() {
+  const box = document.getElementById('rws-report');
+  if (!box) return;
+  const has = !!rws.report;
+  if (has) {
+    box.innerHTML = md(rws.report) + (rws.running ? '<span class="cursor-blink"></span>' : '');
+    rwsDecorate(box);
+    if (rws.truncated && !rws.running)
+      box.innerHTML += `<div class="dws-trunc">This is a preview.
+        <a href="#" onclick="openUpgrade();return false">Upgrade to Plus or Pro</a> for the full review.</div>`;
+  } else if (rws.running) {
+    box.innerHTML = '<div class="dws-skel"><i></i><i></i><i></i><i></i><i></i></div>';
+  } else {
+    box.innerHTML = `<div class="rws-empty">
+      <b>${rws.text ? 'Ready to review' : 'Add a document to review'}</b>
+      <span>RegWise checks it against Zimbabwean law and reports the risky
+        clauses, what is missing, and the deadlines it creates, each with
+        the section it relies on.</span></div>`;
+  }
+  document.getElementById('rws-trail').innerHTML = rws.searches.length
+    ? `<span class="lbl">Researched</span>` + rws.searches.map(q =>
+        `<span class="search-tag">${stepTag(q)}</span>`).join('') : '';
+  const go = document.getElementById('rws-go');
+  go.disabled = !rws.text;
+  go.innerHTML = rws.running ? '<span class="pay-spin"></span><span>Stop</span>'
+    : ICON.spark + `<span>${has ? 'Review again' : 'Review document'}</span>`;
+  const st = document.getElementById('rws-status');
+  st.textContent = rws.running ? (rws.report ? 'Writing' : 'Researching')
+    : has ? (rws.truncated ? 'Preview' : 'Complete') : '';
+  st.className = 'ws-pill' + (rws.running ? ' live' : has ? ' ok' : '');
+  document.getElementById('rws-copy').disabled = !has || rws.running;
+  document.getElementById('rws-docx').disabled = !(has && rws.aid && !rws.truncated && !rws.running);
+}
+
+function rwsCopy() {
+  navigator.clipboard?.writeText(rws.report).then(() => toast('Review copied'));
+}
+
+async function rwsRun() {
+  if (rws.running) { rws.abort?.abort(); return; }
+  if (!rws.text) return;
+  document.getElementById('rws-err').textContent = '';
+  rws.running = true; rws.abort = new AbortController();
+  rws.report = ''; rws.searches = []; rws.sources = []; rws.aid = null;
+  rwsPaint();
+  try {
+    const resp = await fetch('/api/review/stream', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: rws.text, name: rws.name, side: rws.side, focus: rws.focus }),
+      signal: rws.abort.signal,
+    });
+    if (!resp.ok) {
+      const data = await resp.json().catch(() => ({}));
+      const d = data.detail;
+      if (resp.status === 401 && d && d.code === 'needs_auth') return openAuth('signup', d.message);
+      if (resp.status === 402 && d) return openUpgrade(d.message);
+      throw new Error((typeof d === 'string' ? d : (d && d.message)) || resp.statusText);
+    }
+    let done = false;
+    await readStream(resp, ev => {
+      if (ev.type === 'search') { rws.searches.push(ev.query); rwsPaint(); }
+      else if (ev.type === 'delta') { rws.report += ev.text; rwsPaint(); }
+      else if (ev.type === 'done') {
+        done = true;
+        rws.report = ev.answer || rws.report;
+        rws.sources = ev.sources || [];
+        rws.searches = ev.searches || rws.searches;
+        rws.aid = ev.answer_id || null;
+        rws.truncated = !!ev.truncated;
+      } else if (ev.type === 'error') throw new Error(ev.error);
+    });
+    if (!done) throw new Error('Connection closed early');
+  } catch (e) {
+    if (e.name !== 'AbortError')
+      document.getElementById('rws-err').textContent = 'Could not finish the review: ' + (e.message || e);
+  } finally {
+    rws.running = false; rws.abort = null;
+    rwsSave(); rwsPaint();
+    if (!authState.email || authState.plan === 'free') refreshAuth();
+  }
+}
 
 function openRefine(idx) {
   const m = current && current.messages[idx];
@@ -4346,6 +4666,9 @@ if (params.get('q')) {
 } else if (params.get('draft')) {
   history.replaceState(null, '', '/app.html');
   setTimeout(() => openDraft(), 300);
+} else if (params.get('review')) {
+  history.replaceState(null, '', '/app.html');
+  setTimeout(() => setMode('review'), 300);
 } else if (params.get('check')) {
   history.replaceState(null, '', '/app.html');
   setTimeout(() => setMode('check'), 300);

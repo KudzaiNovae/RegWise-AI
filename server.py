@@ -24,6 +24,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from agent import (LawAgent, SYSTEM_PROMPT, DRAFT_PROMPT, DRAFT_TYPES,
+                   REVIEW_PROMPT,
                    DRAFT_STRUCTURE)
 from config import PROCESSED_DIR, RAW_DIR
 from index.retriever import (HybridRetriever, Q_INSTR_RE, _tokenize,
@@ -2205,6 +2206,153 @@ def draft_stream(req: DraftRequest, request: Request):
             else:
                 yield "data: " + json.dumps(
                     {"type": "error", "error": payload}) + "\n\n"
+                return
+
+    return StreamingResponse(gen(), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache",
+                                      "X-Accel-Buffering": "no"})
+
+
+# ---------------- Contract / document review ----------------
+# Upload: the browser sends the file's raw bytes (no multipart dependency)
+# with its name in X-Filename; text is extracted with the same code that
+# ingests the corpus. Review: the agent researches the governing law and
+# returns a structured report (risk, issues with verbatim quotes, missing
+# clauses, deadlines, sources) that the Review workspace renders.
+REVIEW_MAX_BYTES = 5 * 1024 * 1024
+REVIEW_MAX_CHARS = 60000
+REVIEW_PREVIEW_CHARS = 1800
+REVIEW_MAX_TOKENS = 3000
+REVIEW_TYPES = {".pdf", ".docx", ".txt", ".md"}
+
+
+@app.post("/api/review/extract")
+async def review_extract(request: Request):
+    """Return the plain text of an uploaded PDF, DOCX or TXT file."""
+    _check_rate(request)
+    name = os.path.basename(request.headers.get("x-filename", "") or "upload")
+    suffix = os.path.splitext(name)[1].lower()
+    if suffix not in REVIEW_TYPES:
+        raise HTTPException(400, "Upload a PDF, Word (.docx) or text file.")
+    body = await request.body()
+    if not body:
+        raise HTTPException(400, "The file is empty.")
+    if len(body) > REVIEW_MAX_BYTES:
+        raise HTTPException(413, "File too large (max 5 MB).")
+    # The extension is the client's claim; check the bytes agree.
+    if suffix == ".pdf" and not body.startswith(b"%PDF"):
+        raise HTTPException(400, "That file is not a valid PDF.")
+    if suffix == ".docx" and not body.startswith(b"PK"):
+        raise HTTPException(400, "That file is not a valid .docx document.")
+    import tempfile
+    from ingest.extract import extract_text
+    with tempfile.TemporaryDirectory() as td:
+        path = Path(td) / ("upload" + suffix)
+        path.write_bytes(body)
+        try:
+            text = extract_text(path)
+        except Exception:
+            raise HTTPException(400, "Could not read that file. Try "
+                                     "pasting the text instead.")
+    text = re.sub(r"[ \t]+\n", "\n", text or "").strip()
+    if len(text) < 50:
+        raise HTTPException(422, "No text found. If it is a scanned PDF, "
+                                 "paste the text instead.")
+    return {"name": name, "text": text[:REVIEW_MAX_CHARS],
+            "chars": len(text), "truncated": len(text) > REVIEW_MAX_CHARS}
+
+
+class ReviewRequest(BaseModel):
+    text: str
+    name: str | None = None      # file name, for the log
+    side: str | None = None      # whose interests to review for, optional
+    focus: str | None = None     # anything the reader is worried about
+
+
+@app.post("/api/review/stream")
+def review_stream(req: ReviewRequest, request: Request):
+    """SSE document review. Same gating as drafting: a preview for free
+    and anonymous users, the full report for Plus and Pro."""
+    _check_rate(request)
+    _check_gate(request)
+    text = (req.text or "").strip()
+    if len(text) < 200:
+        raise HTTPException(400, "Paste or upload the full document "
+                                 "(at least a few paragraphs).")
+    if len(text) > REVIEW_MAX_CHARS:
+        raise HTTPException(400, "Document too long (max 60,000 "
+                                 "characters). Review it in parts.")
+    side = (req.side or "").strip()[:120]
+    focus = (req.focus or "").strip()[:600]
+
+    user = _user_from(request)
+    paid = bool(user and user["plan"] in ("plus", "pro")
+                and user["paid_until"] > time.time())
+
+    agent = LawAgent(retriever=_retriever, system=REVIEW_PROMPT,
+                     max_tokens=REVIEW_MAX_TOKENS)
+    agent.deep = paid
+    q: queue.Queue = queue.Queue()
+    streamed = {"n": 0}
+
+    def on_delta(chunk: str) -> None:
+        if not paid and streamed["n"] >= REVIEW_PREVIEW_CHARS:
+            return
+        if not paid and streamed["n"] + len(chunk) > REVIEW_PREVIEW_CHARS:
+            chunk = chunk[:REVIEW_PREVIEW_CHARS - streamed["n"]]
+        streamed["n"] += len(chunk)
+        q.put(("delta", chunk))
+
+    agent.on_event = lambda label, kind="search": q.put(("search",
+                                                         (label, kind)))
+    agent.on_delta = on_delta
+    question = ("Review the document below."
+                + (f"\nReview it from the point of view of: {side}." if side else "")
+                + (f"\nThe reader is particularly concerned about: {focus}" if focus else "")
+                + "\n\n<document>\n" + text + "\n</document>")
+    label = f"[review] {(req.name or '')[:80]} {text[:120]}"
+
+    def work():
+        t0 = time.time()
+        try:
+            answer = agent.ask(question)
+            truncated = False
+            if not paid and len(answer) > REVIEW_PREVIEW_CHARS:
+                answer = (answer[:REVIEW_PREVIEW_CHARS].rsplit(" ", 1)[0]
+                          + " ..." + DRAFT_UPGRADE_NOTICE)
+                truncated = True
+            aid = _store_answer(label, answer, agent.searches)
+            log_chat("review", label, answer=answer, searches=agent.searches,
+                     ms=int((time.time() - t0) * 1000))
+            q.put(("done", (answer, aid, truncated)))
+        except Exception as e:
+            log_chat("review", label, error=str(e),
+                     ms=int((time.time() - t0) * 1000))
+            q.put(("error", _friendly_error(e)[1]))
+
+    threading.Thread(target=work, daemon=True).start()
+
+    def gen():
+        while True:
+            kind, payload = q.get()
+            if kind == "search":
+                lbl, step = payload
+                yield "data: " + json.dumps({"type": "search", "query": lbl,
+                                             "step": step}) + "\n\n"
+            elif kind == "delta":
+                yield "data: " + json.dumps({"type": "delta",
+                                             "text": payload}) + "\n\n"
+            elif kind == "done":
+                answer, aid, truncated = payload
+                yield "data: " + json.dumps(
+                    {"type": "done", "answer": answer, "answer_id": aid,
+                     "truncated": truncated, "searches": agent.searches,
+                     "steps": getattr(agent, "steps", []),
+                     "sources": getattr(agent, "sources", [])}) + "\n\n"
+                return
+            else:
+                yield "data: " + json.dumps({"type": "error",
+                                             "error": payload}) + "\n\n"
                 return
 
     return StreamingResponse(gen(), media_type="text/event-stream",
