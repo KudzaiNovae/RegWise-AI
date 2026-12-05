@@ -1,6 +1,7 @@
 """LLM agent over the legislation index.
 
-Two providers, switched by PROVIDER in .env:
+Providers, the first chosen by PROVIDER in .env, the rest as fallbacks:
+  caimex     — CAIMEx gateway (caimex.ai), OpenAI-compatible
   gemini     — free tier (aistudio.google.com), via OpenAI-compatible API
   anthropic  — Claude, better quality, paid
 """
@@ -14,7 +15,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from config import (PROVIDER, ANTHROPIC_API_KEY, ANTHROPIC_BASE_URL, MODEL,
                     GEMINI_API_KEY, GEMINI_MODELS, GEMINI_BASE_URL,
-                    GEMINI_REASONING, OLLAMA_MODEL, OLLAMA_BASE_URL)
+                    GEMINI_REASONING, OLLAMA_MODEL, OLLAMA_BASE_URL,
+                    CAIMEX_API_KEY, CAIMEX_BASE_URL, CAIMEX_MODELS)
 
 # Providers that hit a quota/credit wall are benched for a while; all
 # agent instances (one per chat session) share this so one 429 flips
@@ -22,7 +24,7 @@ from config import (PROVIDER, ANTHROPIC_API_KEY, ANTHROPIC_BASE_URL, MODEL,
 _PROVIDER_DOWN: dict[str, float] = {}
 QUOTA_COOLDOWN_S = 600
 _QUOTA_RE = re.compile(
-    r"429|529|quota|rate.?limit|credit|insufficient|exhaust|overload"
+    r"402|429|529|quota|rate.?limit|credit|insufficient|exhaust|overload"
     r"|401|authentication|invalid.{0,8}key"
     # retired/renamed models (e.g. "model X is no longer available") and
     # history replay the provider refuses (missing thought_signature)
@@ -595,10 +597,16 @@ class LawAgent:
         # streaming/tool-call code works and we can hot-swap mid-session.
         from openai import OpenAI
         self.chain: list[dict] = []
-        order = [PROVIDER] + [p for p in ("anthropic", "gemini")
+        order = [PROVIDER] + [p for p in ("caimex", "anthropic", "gemini")
                               if p != PROVIDER]
         for name in order:
-            if name == "anthropic" and ANTHROPIC_API_KEY:
+            if name == "caimex" and CAIMEX_API_KEY:
+                cclient = OpenAI(api_key=CAIMEX_API_KEY,
+                                 base_url=CAIMEX_BASE_URL)
+                for cm in CAIMEX_MODELS:
+                    self.chain.append({"name": f"caimex:{cm}",
+                                       "model": cm, "client": cclient})
+            elif name == "anthropic" and ANTHROPIC_API_KEY:
                 self.chain.append({
                     "name": "anthropic", "model": MODEL,
                     "client": OpenAI(api_key=ANTHROPIC_API_KEY,
@@ -619,7 +627,8 @@ class LawAgent:
                 "client": OpenAI(api_key="ollama",
                                  base_url=OLLAMA_BASE_URL)})
         if not self.chain:
-            sys.exit("Set ANTHROPIC_API_KEY or GEMINI_API_KEY in .env")
+            sys.exit("Set CAIMEX_API_KEY, ANTHROPIC_API_KEY or "
+                     "GEMINI_API_KEY in .env")
         self.messages: list[dict] = []
 
     def _provider(self) -> dict:

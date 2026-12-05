@@ -14,8 +14,25 @@ CHROMA_DIR = DATA_DIR / "chroma"
 
 COLLECTION_NAME = "zim_legislation"
 
-# LLM provider: "gemini" (free tier) or "anthropic"
+# LLM provider tried first: "caimex", "gemini" (free tier) or "anthropic".
+# The others with a key set are kept as quota fallbacks.
 PROVIDER = os.getenv("PROVIDER", "gemini").lower()
+
+# CAIMEx gateway (caimex.ai) — OpenAI-compatible, routes to open-weight
+# and commercial models; keys look like sk-or-... and are created at
+# caimex.ai/api-keys. "caimex/auto" lets the gateway pick a model; for
+# the agent's tool-use loop prefer an exact model ID from
+# caimex.ai/models that lists tool/function calling. Comma-separated
+# CAIMEX_MODELS are tried in order, each benched on its own quota error.
+CAIMEX_API_KEY = os.getenv("CAIMEX_API_KEY", "")
+CAIMEX_BASE_URL = os.getenv("CAIMEX_BASE_URL",
+                            "https://api.caimex.ai/v1/").rstrip("/") + "/"
+CAIMEX_MODELS: list[str] = []
+for _m in os.getenv("CAIMEX_MODELS",
+                    os.getenv("CAIMEX_MODEL", "caimex/auto")).split(","):
+    _m = _m.strip()
+    if _m and _m not in CAIMEX_MODELS:
+        CAIMEX_MODELS.append(_m)
 
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
 MODEL = os.getenv("MODEL", "claude-haiku-4-5")

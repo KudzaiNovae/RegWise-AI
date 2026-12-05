@@ -1416,7 +1416,7 @@ LOG_PATH = DATA_DIR / "chat_log.jsonl"
 def _friendly_error(e: Exception) -> tuple[int, str]:
     """Map provider errors to a message safe to show the public."""
     s = str(e)
-    if ("429" in s or "RESOURCE_EXHAUSTED" in s.upper()
+    if ("429" in s or "402" in s or "RESOURCE_EXHAUSTED" in s.upper()
             or "quota" in s.lower() or "rate limit" in s.lower()):
         return 503, ("OneGov is receiving a lot of questions right now. "
                      "Please wait a minute and try again.")
