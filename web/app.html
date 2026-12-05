@@ -1203,6 +1203,8 @@
                 title="Amendment alerts for the Acts and SIs you rely on">Watch</button>
         <button id="mode-check" onclick="setMode('check')"
                 title="List the obligations that apply to your business">Check</button>
+        <button id="mode-draft" onclick="setMode('draft')"
+                title="Draft a contract, letter or resolution from the law">Draft</button>
       </span>
       <span style="flex:1"></span>
       <button class="top-pill" id="cl-toggle" onclick="toggleCaselaw()"
@@ -1273,6 +1275,10 @@
         &nbsp;&middot;&nbsp; &copy; RegWise AI
       </div>
     </div>
+
+    <!-- Drafting workspace: brief on the left, document on the right.
+         Shown in place of the chat when the Draft mode is on. -->
+    <section id="draft-ws" aria-label="Drafting workspace"></section>
   </div>
 
   <aside id="workpane">
@@ -1543,8 +1549,10 @@ function vintageChip(v) {
    for the obligations that apply. All three use the same grounded
    pipeline, so every obligation still carries its section. */
 function setMode(m) {
-  for (const k of ['ask', 'watch', 'check'])
+  for (const k of ['ask', 'watch', 'check', 'draft'])
     document.getElementById('mode-' + k)?.classList.toggle('on', k === m);
+  document.getElementById('content').classList.toggle('drafting', m === 'draft');
+  if (m === 'draft') return renderDraftWS();
   if (m === 'watch') {
     if (!authState.email) {
       setMode('ask');
@@ -1680,20 +1688,31 @@ function msgHTML(m, isLast, idx) {
     return `<div class="row user"><div class="user-bubble"
       title="Click to edit and resend"
       onclick="editMsg(this)">${esc(m.text)}</div></div>`;
-  const tags = (m.searches && m.searches.length)
-    ? `<div class="searches">` + m.searches.map((q, i) =>
+  const nsteps = (m.searches || []).length;
+  const tags = nsteps
+    ? `<details class="trail"><summary>Research trail
+         <span class="n">${nsteps} step${nsteps === 1 ? '' : 's'}</span></summary>
+         <div class="searches">` + m.searches.map((q, i) =>
         `<span class="search-tag">${stepTag(q, (m.steps || [])[i])}</span>`
-      ).join('') + `</div>`
+      ).join('') + `</div></details>`
     : '';
+  const checked = !m.error && (m.sources || []).length
+    && !(m.unverified || []).length;
+  const head = `<div class="bot-head"><span class="bot-name">RegWise</span>${
+    m.draft ? '<span class="bot-kind">Draft</span>' : ''}${
+    checked ? `<span class="vbadge" title="Every section this answer cites was
+      found in the documents retrieved for it"><svg viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" stroke-width="2.6" stroke-linecap="round"
+      stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Citations checked</span>` : ''}</div>`;
   // Only the newest answer offers follow-ups: older ones were already
   // followed up on, and a thread of stale chips is just noise.
   const fus = (isLast && !m.error && m.followups)
     ? m.followups.slice(0, 3) : [];
   const fuBtn = fus.length
-    ? `<div class="followups">` + fus.map(q =>
+    ? `<div class="src-h">Suggested follow-ups</div><div class="followups">` + fus.map(q =>
         `<button class="followup"
            onclick="ask(${JSON.stringify(q).replace(/"/g, '&quot;')})">
-           &#128172; ${esc(q)}</button>`).join('') + `</div>`
+           <span>${esc(q)}</span><i>&rarr;</i></button>`).join('') + `</div>`
     : '';
   const unv = (!m.error && m.unverified && m.unverified.length)
     ? `<div class="unverified" title="These citations were not found in
@@ -1720,13 +1739,17 @@ function msgHTML(m, isLast, idx) {
        <button class="tool-btn fb${m.fb === 'down' ? ' fb-on' : ''}"
          title="Poor answer" onclick="sendFeedback(${idx}, 'down', this)">&#128078;</button>`;
   const srcs = (!m.error && m.sources && m.sources.length)
-    ? `<div class="src-chips">` + m.sources.slice(0, 6).map(s =>
+    ? `<div class="src-h">Sources</div><div class="src-chips">` + m.sources.slice(0, 6).map(s =>
         `<button class="src-chip" data-title="${esc(s.instrument)}"
            data-cite="${esc(s.citation || '')}"
            onclick="openSrcChip(this)"
            title="${s.citation ? 'Read the provision itself'
                                : 'Open the gazetted text'}">
-           &#128196; <span class="t">${esc(s.instrument)}</span></button>`
+           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+             stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2
+             2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+           <span class="t">${esc(s.instrument)}</span>${s.citation
+             ? `<span class="c">${esc(s.citation)}</span>` : ''}</button>`
       ).join('') + `</div>`
     : '';
   const draftRow = (m.draft && m.aid && !m.error)
@@ -1741,7 +1764,7 @@ function msgHTML(m, isLast, idx) {
     : '';
   return `<div class="row bot${m.error ? ' error' : ''}">
     <div class="avatar">RW</div>
-    <div class="bot-body">${tags}<div class="md">${md(m.text)}</div>${unv}${draftRow}${srcs}${fuBtn}
+    <div class="bot-body">${head}${tags}<div class="md">${md(m.text)}</div>${unv}${draftRow}${srcs}${fuBtn}
       <div class="bot-tools">${tools}</div>
     </div></div>`;
 }
@@ -2038,6 +2061,8 @@ function typingRow() {
   const el = document.createElement('div');
   el.className = 'row bot';
   el.innerHTML = `<div class="avatar">RW</div><div class="bot-body">
+    <div class="bot-head"><span class="bot-name">RegWise</span>
+      <span class="bot-live">Researching the sources</span></div>
     <div class="searches live-tags"></div>
     <div class="typing"><span class="lbl">Thinking</span>
     <span class="dot"></span><span class="dot"></span><span class="dot"></span></div></div>`;
@@ -2064,7 +2089,7 @@ function typewriter(text, searches, steps) {
   const row = document.createElement('div');
   row.className = 'row bot';
   row.innerHTML = `<div class="avatar">RW</div>
-    <div class="bot-body">${tags}<div class="md"></div></div>`;
+    <div class="bot-body">${head}${tags}<div class="md"></div></div>`;
   thread.appendChild(row);
   const mdEl = row.querySelector('.md');
   const chunk = Math.max(6, Math.ceil(text.length / 150));
@@ -2305,7 +2330,9 @@ const DRAFT_MIN_FACTS = 20;
 /* Documents that normally turn on a figure. */
 const MONEY_TYPES = new Set(['demand', 'summons', 'lease', 'contract']);
 
-function openDraft() {
+function openDraft() { setMode('draft'); }
+
+function openDraftModal() {
   modalWrap.classList.add('show');
   modalBox.classList.remove('wide');
   modalBox.classList.add('slim', 'draft-dlg');
@@ -2543,6 +2570,250 @@ async function runDraft(dt, facts, prev) {
     if (!authState.email || authState.plan === 'free') refreshAuth();
   }
 }
+
+/* ================= Drafting workspace =================
+   Same /api/draft/stream pipeline as the chat drafts: the agent looks up
+   the governing law, then writes the document with citations. The last
+   draft is kept on this device so a refresh does not lose it. */
+const DWS_KEY = 'rw-draft';
+const dws = { type: draftType, facts: '', text: '', aid: null, sources: [],
+              searches: [], truncated: false, running: false, abort: null };
+try {
+  const saved = JSON.parse(localStorage.getItem(DWS_KEY) || '{}');
+  for (const k of ['type', 'facts', 'text', 'aid', 'sources', 'searches', 'truncated'])
+    if (saved[k] !== undefined) dws[k] = saved[k];
+} catch (e) {}
+function dwsSave() {
+  try {
+    localStorage.setItem(DWS_KEY, JSON.stringify({ type: dws.type,
+      facts: dws.facts, text: dws.text, aid: dws.aid, sources: dws.sources,
+      searches: dws.searches, truncated: dws.truncated }));
+  } catch (e) {}
+}
+
+const ICON = {
+  copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+  down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>',
+  doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>',
+  spark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/></svg>',
+};
+
+function renderDraftWS() {
+  const ws = document.getElementById('draft-ws');
+  const firm = localStorage.getItem('onegov-firm') || '';
+  const paid = authState.plan === 'plus' || authState.plan === 'pro';
+  ws.innerHTML = `
+    <div class="dws-brief">
+      <div class="dws-kicker">Drafting workspace</div>
+      <h2 class="dws-h">Draft from the law</h2>
+      <p class="dws-lead">RegWise researches the governing Acts and SIs,
+        then writes a first draft with citations for you to review.</p>
+
+      <label class="dws-l" for="dws-type">Document</label>
+      <select id="dws-type" class="dws-in" onchange="dwsSetType(this.value)">
+        ${DRAFT_GROUPS.map(([g, keys]) => `<optgroup label="${esc(g)}">` +
+          keys.map(k => `<option value="${k}"${k === dws.type ? ' selected' : ''}>${esc(DRAFT_LABELS[k])}</option>`).join('')
+          + `</optgroup>`).join('')}
+      </select>
+      <div class="dws-desc" id="dws-desc"></div>
+
+      <label class="dws-l" for="dws-facts">The matter</label>
+      <div class="dws-needs" id="dws-needs"></div>
+      <textarea id="dws-facts" class="dws-in dws-ta" rows="8"
+        placeholder="Parties, amounts, dates and what you want the document to achieve."
+        oninput="dws.facts=this.value; dwsHint()"
+        onkeydown="if ((event.ctrlKey||event.metaKey) && event.key==='Enter') { event.preventDefault(); dwsGenerate(); }"
+        >${esc(dws.facts)}</textarea>
+      <div class="draft-hint" id="dws-hint"></div>
+      <div class="dws-ex" id="dws-ex"></div>
+
+      <details class="dws-more">
+        <summary>Letterhead and signature details</summary>
+        <textarea id="dws-firm" class="dws-in dws-ta" rows="2"
+          placeholder="e.g. Moyo &amp; Partners, 12 Samora Machel Ave, Harare">${esc(firm)}</textarea>
+      </details>
+
+      <div class="auth-err" id="dws-err"></div>
+      <button class="dws-go" id="dws-go" onclick="dwsGenerate()">${ICON.spark}
+        <span>Generate draft</span></button>
+      <div class="dws-kbd">Ctrl + Enter to generate</div>
+      ${paid ? '' : `<p class="dws-note">Free accounts get a preview.
+        <a href="#" onclick="openUpgrade();return false">Plus and Pro</a>
+        get the full draft and Word export.</p>`}
+    </div>
+
+    <div class="dws-doc">
+      <div class="dws-bar">
+        <div class="dws-title"><span id="dws-title"></span>
+          <span class="dws-status" id="dws-status"></span></div>
+        <div class="dws-actions">
+          <button class="dws-btn" onclick="dwsCopy(this)" id="dws-copy">${ICON.copy}Copy</button>
+          <button class="dws-btn" onclick="dwsExport('docx', this)" id="dws-docx">${ICON.down}Word</button>
+          <button class="dws-btn" onclick="dwsExport('pdf', this)" id="dws-pdf">${ICON.down}PDF</button>
+        </div>
+      </div>
+      <div class="dws-trail" id="dws-trail"></div>
+      <div class="dws-scroll" id="dws-scroll">
+        <article class="dws-paper" id="dws-paper"></article>
+        <div class="dws-sources" id="dws-sources"></div>
+      </div>
+      <div class="dws-refine">
+        <input id="dws-refine" class="dws-in"
+          placeholder="Request changes, e.g. make payment due in 7 days and add interest"
+          onkeydown="if (event.key==='Enter') dwsRefine()">
+        <button class="dws-btn primary" onclick="dwsRefine()">Revise</button>
+      </div>
+    </div>`;
+  dwsSetType(dws.type, true);
+  dwsPaint();
+}
+
+function dwsSetType(k, keep) {
+  dws.type = k; draftType = k;
+  document.getElementById('dws-desc').textContent = DRAFT_DESC[k] || '';
+  document.getElementById('dws-needs').innerHTML = (DRAFT_NEEDS[k] || []).length
+    ? 'Include: ' + DRAFT_NEEDS[k].map(esc).join(' &middot; ') : '';
+  document.getElementById('dws-ex').innerHTML = (DRAFT_EXAMPLES[k] || [])
+    .slice(0, 2).map((ex, i) => `<button type="button" onclick="dwsExample(${i})">
+       <b>Example</b>${esc(ex)}</button>`).join('');
+  if (!keep) dwsSave();
+  dwsHint(); dwsPaint();
+}
+
+function dwsExample(i) {
+  const ex = (DRAFT_EXAMPLES[dws.type] || [])[i];
+  if (!ex) return;
+  const ta = document.getElementById('dws-facts');
+  ta.value = dws.facts = ex; ta.focus(); dwsHint();
+}
+
+function dwsHint() {
+  const hint = document.getElementById('dws-hint');
+  if (!hint) return;
+  const v = (dws.facts || '').trim(), n = v.length;
+  const needsFigure = MONEY_TYPES.has(dws.type) && !/\d/.test(v);
+  hint.textContent = !n ? '' : n < DRAFT_MIN_FACTS
+    ? 'Keep going: name the parties, the amounts and the dates.'
+    : needsFigure ? 'Add the amount and dates, or the draft will leave blanks.'
+    : n < 120 ? 'Good start. More detail gives a more useful draft.'
+    : 'Good detail.';
+  hint.classList.toggle('ok', n >= 120 && !needsFigure);
+}
+
+function dwsPaint() {
+  const paper = document.getElementById('dws-paper');
+  if (!paper) return;
+  document.getElementById('dws-title').textContent = DRAFT_LABELS[dws.type] || 'Document';
+  const has = !!dws.text;
+  paper.classList.toggle('empty', !has && !dws.running);
+  paper.innerHTML = has ? md(dws.text)
+    + (dws.running ? '<span class="cursor-blink"></span>' : '')
+    : dws.running ? '<div class="dws-skel"><i></i><i></i><i></i><i></i><i></i></div>'
+    : `<div class="dws-empty">${ICON.doc}
+         <b>Your draft appears here</b>
+         <span>Choose a document, describe the matter and generate.
+           Every legal point is cited to the Act or SI it comes from.</span></div>`;
+  if (dws.truncated && has && !dws.running)
+    paper.innerHTML += `<div class="dws-trunc">This is a preview.
+      <a href="#" onclick="openUpgrade();return false">Upgrade to Plus or Pro</a>
+      for the full document and Word export.</div>`;
+  document.getElementById('dws-trail').innerHTML = dws.searches.length
+    ? `<span class="lbl">Research</span>` + dws.searches.map(q =>
+        `<span class="search-tag">${stepTag(q)}</span>`).join('') : '';
+  document.getElementById('dws-sources').innerHTML = (dws.sources || []).length
+    ? `<div class="dws-sh">Authorities consulted</div>` + dws.sources.slice(0, 8).map(s =>
+        `<button class="src-chip" data-title="${esc(s.instrument)}"
+           data-cite="${esc(s.citation || '')}" onclick="openSrcChip(this)">
+           ${ICON.doc}<span class="t">${esc(s.instrument)}</span>
+           ${s.citation ? `<span class="c">${esc(s.citation)}</span>` : ''}</button>`).join('')
+    : '';
+  const canExport = has && dws.aid && !dws.truncated && !dws.running;
+  for (const id of ['dws-docx', 'dws-pdf']) document.getElementById(id).disabled = !canExport;
+  document.getElementById('dws-copy').disabled = !has || dws.running;
+  const go = document.getElementById('dws-go');
+  if (go) go.innerHTML = dws.running ? '<span class="pay-spin"></span><span>Stop</span>'
+                                     : ICON.spark + '<span>Generate draft</span>';
+  document.getElementById('dws-status').textContent = dws.running
+    ? (dws.text ? 'Writing…' : 'Researching the law…')
+    : has ? (dws.truncated ? 'Preview' : 'Draft ready for review') : '';
+}
+
+function dwsGenerate() {
+  if (dws.running) { dws.abort?.abort(); return; }
+  const facts = (document.getElementById('dws-facts').value || '').trim();
+  const firm = (document.getElementById('dws-firm').value || '').trim();
+  const err = document.getElementById('dws-err');
+  if (facts.length < DRAFT_MIN_FACTS) {
+    err.textContent = 'Describe the matter first: the parties and what happened.';
+    document.getElementById('dws-facts').focus(); return;
+  }
+  err.textContent = '';
+  try { localStorage.setItem('onegov-firm', firm); } catch (e) {}
+  dwsRun(facts + (firm ? '\n\nOur firm details (use on the letterhead and '
+                         + 'signature blocks): ' + firm : ''));
+}
+
+function dwsRefine() {
+  const box = document.getElementById('dws-refine');
+  const ask = (box.value || '').trim();
+  if (!ask || dws.running) return;
+  if (!dws.text) { document.getElementById('dws-err').textContent =
+    'Generate a draft first, then request changes.'; return; }
+  box.value = '';
+  dwsRun(ask, dws.text);
+}
+
+async function dwsRun(facts, prev) {
+  dws.running = true; dws.abort = new AbortController();
+  dws.searches = []; dws.sources = []; dws.aid = null;
+  const before = dws.text; dws.text = '';
+  dwsPaint();
+  try {
+    const resp = await fetch('/api/draft/stream', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(prev ? { doc_type: dws.type, facts, previous_draft: prev }
+                                : { doc_type: dws.type, facts }),
+      signal: dws.abort.signal,
+    });
+    if (!resp.ok) {
+      const data = await resp.json().catch(() => ({}));
+      const d = data.detail;
+      dws.text = before;
+      if (resp.status === 401 && d && d.code === 'needs_auth') return openAuth('signup', d.message);
+      if (resp.status === 402 && d) return openUpgrade(d.message);
+      throw new Error((typeof d === 'string' ? d : (d && d.message)) || resp.statusText);
+    }
+    let done = false;
+    await readStream(resp, ev => {
+      if (ev.type === 'search') { dws.searches.push(ev.query); dwsPaint(); }
+      else if (ev.type === 'delta') { dws.text += ev.text; dwsPaint(); }
+      else if (ev.type === 'done') {
+        done = true;
+        dws.text = ev.answer || dws.text;
+        dws.sources = ev.sources || [];
+        dws.searches = ev.searches || dws.searches;
+        dws.aid = ev.answer_id || null;
+        dws.truncated = !!ev.truncated;
+      } else if (ev.type === 'error') throw new Error(ev.error);
+    });
+    if (!done) throw new Error('Connection closed early');
+  } catch (e) {
+    if (e.name !== 'AbortError') {
+      if (!dws.text) dws.text = before;
+      const el = document.getElementById('dws-err');
+      if (el) el.textContent = 'Could not finish the draft: ' + (e.message || e);
+    }
+  } finally {
+    dws.running = false; dws.abort = null;
+    dwsSave(); dwsPaint();
+    if (!authState.email || authState.plan === 'free') refreshAuth();
+  }
+}
+
+function dwsCopy(btn) {
+  navigator.clipboard?.writeText(dws.text).then(() => toast('Draft copied'));
+}
+function dwsExport(fmt, btn) { if (dws.aid) exportMsg(dws.aid, fmt, btn); }
 
 function openRefine(idx) {
   const m = current && current.messages[idx];
