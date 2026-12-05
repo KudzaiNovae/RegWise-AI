@@ -3,18 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OneGov AI | Zimbabwe's Constitution, Acts, statutory instruments and court judgments</title>
-<meta name="description" content="Ask anything about Zimbabwe's Constitution, Acts of Parliament, statutory instruments, gazettes and court judgments. Answers cite the exact sections and cases.">
-<meta property="og:title" content="OneGov AI: ask anything about Zimbabwe's Constitution, Acts, statutory instruments and notices">
-<meta property="og:description" content="Free AI answers from the Constitution, Acts, statutory instruments, gazettes and court judgments, with exact section and case references.">
+<title>RegWise AI | Compliance answers for Zimbabwean businesses, with citations</title>
+<meta name="description" content="AI compliance assistant for Zimbabwean businesses. Ask about any Act, SI, ZIMRA, RBZ, POTRAZ or NSSA requirement in English, Shona or Ndebele and get a cited answer with the deadline attached.">
+<meta property="og:title" content="RegWise AI: compliance answers for Zimbabwean businesses">
+<meta property="og:description" content="Cited answers from Zimbabwe's Acts, SIs and regulator notices, with deadlines and penalties called out.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://onegovai.app/">
-<meta property="og:image" content="https://onegovai.app/icon-512.png">
+<meta property="og:image" content="/icon-512.png">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="OneGov AI: Zimbabwe's laws, answered with citations">
-<meta name="twitter:description" content="Ask anything about Zimbabwe's Constitution, Acts, statutory instruments and notices. Answers cite the exact sections.">
-<meta name="twitter:image" content="https://onegovai.app/icon-512.png">
-<link rel="canonical" href="https://onegovai.app/">
+<meta name="twitter:title" content="RegWise AI: compliance answers for Zimbabwean businesses">
+<meta name="twitter:description" content="Ask about any Act, SI or regulator notice that binds your business. Answers cite the exact section and flag the deadline.">
+<meta name="twitter:image" content="/icon-512.png">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9733358050532587"
      crossorigin="anonymous"></script>
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -23,15 +21,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<meta name="theme-color" content="#f9f9fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#131316" media="(prefers-color-scheme: dark)">
 <style>
   :root {
-    --bg: #f9f9fb; --ink: #18181b; --muted: #71717a; --border: #e4e4e7;
-    --card: #ffffff; --accent: #4f46e5; --accent-ink: #4338ca;
-    --accent-soft: #eef0fe; --gold: #6d28d9; --gold-soft: #f3eefe;
-    --ring: rgba(99,102,241,.18);
-    --grad: linear-gradient(135deg, #4f46e5, #8b5cf6);
+    --bg: #f6f8f7; --ink: #0b1f2a; --muted: #71717a; --border: #e4e4e7;
+    --card: #ffffff; --accent: #0f766e; --accent-ink: #115e59;
+    --accent-soft: #e6f4f1; --gold: #b45309; --gold-soft: #fdf4e3;
+    --ring: rgba(20,184,166,.18);
+    --grad: linear-gradient(135deg, #0f766e, #10b981);
     --shadow: 0 1px 3px rgba(0,0,0,.07);
     --shadow-lg: 0 14px 40px -12px rgba(0,0,0,.18);
   }
@@ -46,7 +44,7 @@
     content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
     background:
       radial-gradient(720px 480px at 88% -12%, var(--ring), transparent 70%),
-      radial-gradient(560px 420px at -12% 34%, rgba(139,92,246,.10), transparent 70%);
+      radial-gradient(560px 420px at -12% 34%, rgba(16,185,129,.10), transparent 70%);
   }
   a { color: inherit; text-decoration: none; }
   .serif { font-family: Fraunces, Georgia, serif; }
@@ -260,10 +258,10 @@
   @media (prefers-color-scheme: dark) {
     :root {
       --bg: #131316; --ink: #ececee; --muted: #9d9da6; --border: #27272c;
-      --card: #1a1a1f; --accent: #818cf8; --accent-ink: #a5b4fc;
-      --accent-soft: #232345; --gold: #a78bfa; --gold-soft: #2a2345;
-      --ring: rgba(129,140,248,.22);
-      --grad: linear-gradient(135deg, #6366f1, #a78bfa);
+      --card: #1a1a1f; --accent: #2dd4bf; --accent-ink: #5eead4;
+      --accent-soft: #10302b; --gold: #fbbf24; --gold-soft: #2d2413;
+      --ring: rgba(45,212,191,.22);
+      --grad: linear-gradient(135deg, #14b8a6, #34d399);
       --shadow: 0 1px 3px rgba(0,0,0,.4);
       --shadow-lg: 0 14px 40px -12px rgba(0,0,0,.6);
     }
@@ -291,8 +289,8 @@ if (Date.now() < Date.parse('2026-07-25T00:00:00+02:00') &&
 
 <div class="navbar"><div class="wrap">
   <nav>
-    <div class="mark">ZW</div>
-    <div class="brand">OneGov AI <span class="beta-tag">Beta</span></div>
+    <div class="mark">RW</div>
+    <div class="brand">RegWise AI <span class="beta-tag">Beta</span></div>
     <div class="links">
       <a href="/caselaw.html">Case Law</a>
       <a href="#pricing">Pricing</a>
@@ -308,14 +306,15 @@ if (Date.now() < Date.parse('2026-07-25T00:00:00+02:00') &&
   <header>
     <span class="eyebrow"><span class="dot"></span>
       Free to start · English · chiShona · isiNdebele</span>
-    <h1>Zimbabwe's laws, <em>answered</em> — with the exact section
-      and case to prove it</h1>
-    <p class="sub"><strong>OneGov AI</strong> reads the actual gazetted
-      texts and court judgments, answers in plain language, and cites the
-      exact sections and cases so you can verify every word in the
-      original document. No more digging through pages.</p>
+    <h1>Stay <em>compliant</em> in Zimbabwe — every answer cited,
+      every deadline flagged</h1>
+    <p class="sub"><strong>RegWise AI</strong> reads the Acts, statutory
+      instruments and regulator notices that bind your business (ZIMRA,
+      RBZ, POTRAZ, NSSA, ZIMDEF), answers in plain language, cites the
+      exact section and calls out any deadline or penalty. If the law does
+      not answer your question, it says so instead of guessing.</p>
     <div class="cta-row">
-      <a class="btn" href="/app.html">Ask OneGov AI &rarr;</a>
+      <a class="btn" href="/app.html">Ask RegWise AI &rarr;</a>
       <a class="btn ghost" href="/caselaw.html">Search case law</a>
       <a class="btn ghost" href="/app.html?browse=1">Browse the catalogue</a>
     </div>
@@ -323,22 +322,23 @@ if (Date.now() < Date.parse('2026-07-25T00:00:00+02:00') &&
       &middot; Statutory Instruments &middot; General Notices &middot;
       Gazettes &middot; Policies &middot; Court Judgments</div>
     <div class="chips">
-      <a class="chip" href="/app.html?q=What+are+my+rights+when+arrested+by+the+police%3F">What are my rights when arrested?</a>
-      <a class="chip" href="/app.html?q=What+are+the+most+recent+statutory+instruments%3F">Latest statutory instruments</a>
-      <a class="chip" href="/app.html?q=What+does+the+Labour+Act+say+about+termination+of+employment%3F">Termination of employment</a>
-      <a class="chip" href="/app.html?q=How+do+I+register+a+private+company+in+Zimbabwe%3F">Registering a company</a>
-      <a class="chip" href="/app.html?q=What+are+the+requirements+for+a+civil+marriage%3F">Civil marriage requirements</a>
+      <a class="chip" href="/app.html?q=Check+my+business%3A+I+run+a+retail+shop+in+Harare+with+12+employees%2C+I+keep+customer+phone+numbers+and+I+am+VAT+registered.+List+the+licences%2C+registrations%2C+filings+and+data-protection+duties+that+apply+to+me%2C+with+the+section+and+any+deadline+or+penalty+for+each.">&#10003; Check my business</a>
+      <a class="chip" href="/app.html?q=Do+I+need+a+data+controller+licence+under+the+Cyber+and+Data+Protection+Act+and+SI+155+of+2024%3F">Data controller licence</a>
+      <a class="chip" href="/app.html?q=What+is+the+penalty+for+late+payment+of+PAYE+to+ZIMRA%3F">Late PAYE penalty</a>
+      <a class="chip" href="/app.html?q=What+notice+period+does+the+Labour+Act+require+to+terminate+an+employee%3F">Labour Act notice periods</a>
+      <a class="chip" href="/app.html?q=What+are+the+most+recent+statutory+instruments+that+affect+businesses%3F">Latest SIs for business</a>
+      <a class="chip" href="/app.html?q=What+are+an+employer%27s+NSSA+registration+and+contribution+obligations%3F">NSSA obligations</a>
       <a class="chip" href="/app.html?draft=1">Draft a legal document</a>
       <a class="chip" href="/caselaw.html">Browse court judgments</a>
     </div>
 
     <div class="demo">
-      <div class="bar"><i></i><i></i><i></i><span>onegovai.app</span></div>
+      <div class="bar"><i></i><i></i><i></i><span>RegWise AI</span></div>
       <div class="body">
         <div class="dq"><span class="who">You</span>
-          How much notice must my employer give before terminating my
+          How much notice must I give before terminating an employee's
           contract?</div>
-        <div class="da"><span class="who">OneGov</span>
+        <div class="da"><span class="who">RegWise</span>
           <div>Under the Labour Act <span class="cite">[Chapter 28:01]</span>,
           notice depends on your contract: <span class="cite">section
           12(4)</span> requires <strong>3 months' notice</strong> for
@@ -346,16 +346,17 @@ if (Date.now() < Date.parse('2026-07-25T00:00:00+02:00') &&
           for one to two years, and less for shorter terms, and
           termination itself is restricted by <span class="cite">section
           12(4a)</span>&hellip;
-          <a class="try" href="/app.html?q=How+much+notice+must+my+employer+give+before+terminating+my+contract%3F">
+          <a class="try" href="/app.html?q=How+much+notice+must+I+give+before+terminating+an+employee%27s+contract%3F">
             Ask the full question &rarr;</a></div></div>
       </div>
     </div>
   </header>
 
   <section class="sect" id="features">
-    <h2>Everything a practitioner, researcher or citizen needs</h2>
-    <p class="plead">One place for the law itself, the cases that interpret
-      it, and the documents you need to act on it.</p>
+    <h2>Ask. Watch. Check.</h2>
+    <p class="plead">For owners, compliance officers, HR leads and
+      accountants: the law that binds your business, the regulator notices
+      that change it, and the obligations that apply to you.</p>
     <div class="feat-grid">
       <div class="feat"><div class="ic">&#9878;&#65039;</div>
         <h3>Answers with citations</h3>
@@ -378,9 +379,14 @@ if (Date.now() < Date.parse('2026-07-25T00:00:00+02:00') &&
         <p>Browse, read and download every Act, SI, gazette and judgment
           in the catalogue at no cost, always.</p></div>
       <div class="feat"><div class="ic">&#128276;</div>
-        <h3>Amendment watches</h3>
-        <p>Watch the instruments you rely on and get notified when they
-          are amended or replaced.</p></div>
+        <h3>Watch: amendment alerts</h3>
+        <p>Watch the Acts and SIs your business relies on and get flagged
+          when a new instrument amends or replaces them.</p></div>
+      <div class="feat"><div class="ic">&#9989;</div>
+        <h3>Check: your obligations</h3>
+        <p>Describe your business (sector, staff, turnover, data you hold)
+          and get the licences, registrations and filings that apply, each
+          with its source.</p></div>
     </div>
   </section>
 
@@ -399,7 +405,7 @@ if (Date.now() < Date.parse('2026-07-25T00:00:00+02:00') &&
       official documents are free for everyone to browse, read and
       download; paid passes only unlock more of the AI assistant.
       Payments go toward the hosting and running costs that keep
-      OneGov AI online.</p>
+      RegWise AI online.</p>
     <div class="price-grid">
       <div class="price-card">
         <div class="price-name">Free</div>
@@ -447,24 +453,24 @@ if (Date.now() < Date.parse('2026-07-25T00:00:00+02:00') &&
   <section class="faq" id="faq">
     <h2>Common questions</h2>
     <details>
-      <summary>Is OneGov legal?</summary>
+      <summary>Is RegWise legal?</summary>
       <p>Yes. Zimbabwe's Constitution, Acts, statutory instruments and
         Government Gazettes are public documents that every citizen is
-        entitled to read. OneGov is an independent public-information
+        entitled to read. RegWise is an independent public-information
         service that makes those official texts easier to search and
         understand, the same way a library or a legal-resources
         website does.</p>
     </details>
     <details>
       <summary>Is this legal advice?</summary>
-      <p>No. OneGov explains what the gazetted texts say and cites the
+      <p>No. RegWise explains what the gazetted texts say and cites the
         exact sections so you can verify everything yourself. For a
         decision about your specific situation, consult a registered
         legal practitioner.</p>
     </details>
     <details>
       <summary>Do you cover court judgments?</summary>
-      <p>Yes. OneGov indexes judgments from the Constitutional Court,
+      <p>Yes. RegWise indexes judgments from the Constitutional Court,
         Supreme Court, High Court, Labour Court and more, sourced from
         the Judicial Service Commission and ZimLII. You can
         <a href="/caselaw.html">search case law</a> by party name,
@@ -481,7 +487,7 @@ if (Date.now() < Date.parse('2026-07-25T00:00:00+02:00') &&
     <details>
       <summary>What am I paying for?</summary>
       <p>You are paying for the AI assistant, never for the law itself:
-        every official document on OneGov is free for everyone to browse,
+        every official document on RegWise is free for everyone to browse,
         read and download. Paid passes are one-off 30-day passes (no
         auto-renewal) paid via Paynow: EcoCash, OneMoney or card.
         <strong>Plus</strong> removes the daily question limit and the
@@ -490,12 +496,12 @@ if (Date.now() < Date.parse('2026-07-25T00:00:00+02:00') &&
         answers questions with deeper research and priority, and adds a
         one-click ZIP archive tool and a developer API; every document
         remains free to read and download individually. Payments go
-        toward the hosting and running costs that keep OneGov AI
+        toward the hosting and running costs that keep RegWise AI
         online.</p>
     </details>
     <details>
       <summary>What does "Beta" mean?</summary>
-      <p>OneGov is in beta: we are actively improving answers, coverage
+      <p>RegWise is in beta: we are actively improving answers, coverage
         and features. Answers can occasionally be imperfect; every
         answer cites its sections precisely so you can check the original
         text right beside it.</p>
@@ -505,18 +511,18 @@ if (Date.now() < Date.parse('2026-07-25T00:00:00+02:00') &&
   <section class="bigcta">
     <h2>Stop digging through pages</h2>
     <p>Ask your first question free — no card, no commitment.</p>
-    <a class="btn" href="/app.html">Ask OneGov AI &rarr;</a>
+    <a class="btn" href="/app.html">Ask RegWise AI &rarr;</a>
   </section>
 
   <footer>
-    &copy; OneGov AI &middot;
+    &copy; RegWise AI &middot;
     <a href="/about.html">About us</a> &middot;
     <a href="/privacy.html">Privacy policy</a> &middot;
     <a href="/terms.html">Terms</a> &middot;
     <a href="/docs.html">Developer API</a> &middot;
     <a href="mailto:kudziezhuwaki@gmail.com">Contact</a>
-    <div class="fineprint">OneGov is an independent public-information
-      service. Zimbabwe's gazetted laws are public documents; OneGov
+    <div class="fineprint">RegWise is an independent public-information
+      service. Zimbabwe's gazetted laws are public documents; RegWise
       makes them easier to search and understand. Answers are general
       information, not legal advice. Records are updated regularly
       and the official government sites remain the authoritative source.
@@ -562,8 +568,8 @@ fetch('/api/caselaw?page_size=3&source=jsc.org.zw').then(r => r.json())
 {
   "@context": "https://schema.org",
   "@type": "WebApplication",
-  "name": "OneGov AI",
-  "url": "https://onegovai.app/",
+  "name": "RegWise AI",
+  "url": "/",
   "description": "Ask anything about Zimbabwe's Constitution, Acts of Parliament, statutory instruments, gazettes and court judgments. Answers cite the exact sections and cases.",
   "applicationCategory": "ReferenceApplication",
   "operatingSystem": "Web",
@@ -576,7 +582,7 @@ fetch('/api/caselaw?page_size=3&source=jsc.org.zw').then(r => r.json())
     {"@type": "Offer", "name": "Pro (30 days)", "price": "15",
      "priceCurrency": "USD"}
   ],
-  "author": {"@type": "Organization", "name": "OneGov AI"}
+  "author": {"@type": "Organization", "name": "RegWise AI"}
 }
 </script>
 </body>

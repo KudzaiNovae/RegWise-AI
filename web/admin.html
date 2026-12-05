@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>OneGov Admin</title>
+<title>RegWise Admin</title>
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <style>
   :root {
     --bg: #f6f7f9; --card: #ffffff; --ink: #17171c; --muted: #70707c;
-    --border: #e6e6ea; --hover: #f0f0f4; --accent: #4f46e5;
-    --accent-2: #7c6cf0; --accent-soft: #eef0fe; --accent-ink: #4338ca;
+    --border: #e6e6ea; --hover: #f0f0f4; --accent: #0f766e;
+    --accent-2: #7c6cf0; --accent-soft: #e6f4f1; --accent-ink: #115e59;
     --good: #16a34a; --bad: #dc2626; --warn: #d97706;
     --side: #101017; --side-ink: #b9b9c6; --side-on: #ffffff;
     --shadow: 0 1px 2px rgba(16,16,23,.05), 0 4px 16px rgba(16,16,23,.04);
@@ -18,8 +18,8 @@
   @media (prefers-color-scheme: dark) {
     :root {
       --bg: #121216; --card: #1b1b21; --ink: #f2f2f5; --muted: #9c9ca8;
-      --border: #2a2a31; --hover: #222229; --accent: #818cf8;
-      --accent-2: #a5b4fc; --accent-soft: #262649; --accent-ink: #b4bdfc;
+      --border: #2a2a31; --hover: #222229; --accent: #2dd4bf;
+      --accent-2: #5eead4; --accent-soft: #262649; --accent-ink: #b4bdfc;
       --side: #0c0c11; --side-ink: #8f8f9c; --side-on: #ffffff;
       --shadow: 0 1px 2px rgba(0,0,0,.35), 0 4px 16px rgba(0,0,0,.25);
     }
@@ -215,8 +215,8 @@
 <body>
 
 <div class="login" id="login">
-  <div class="zw">ZW</div>
-  <h1>OneGov admin</h1>
+  <div class="zw">RW</div>
+  <h1>RegWise admin</h1>
   <p>Enter the admin token to view the dashboard.</p>
   <input id="token" type="password" placeholder="Admin token"
          onkeydown="if (event.key === 'Enter') go()">
@@ -226,8 +226,8 @@
 
 <div class="shell" id="shell">
   <aside class="side">
-    <div class="brand"><span class="zw">ZW</span>
-      <span class="bt">OneGov admin</span></div>
+    <div class="brand"><span class="zw">RW</span>
+      <span class="bt">RegWise admin</span></div>
     <nav class="nav" id="nav">
       <button class="on" data-pane="overview" onclick="showPane('overview')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"

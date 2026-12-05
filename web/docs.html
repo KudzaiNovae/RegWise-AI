@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Developer docs | OneGov AI</title>
-<meta name="description" content="Use the OneGov AI API to query Zimbabwe's laws from your own software.">
+<title>Developer docs | RegWise AI</title>
+<meta name="description" content="Use the RegWise AI API to query Zimbabwe's laws from your own software.">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#f9f9fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#131316" media="(prefers-color-scheme: dark)">
 <style>
   :root {
-    --bg: #f9f9fb; --ink: #18181b; --muted: #71717a; --card: #ffffff;
-    --line: #e4e4e7; --accent: #4f46e5;
+    --bg: #f6f8f7; --ink: #0b1f2a; --muted: #71717a; --card: #ffffff;
+    --line: #e4e4e7; --accent: #0f766e;
   }
   * { box-sizing: border-box; }
   body { font-family: Inter, -apple-system, "Segoe UI", Roboto, Arial,
@@ -24,14 +24,14 @@
   .mark { width: 34px; height: 34px; border-radius: 10px; color: #fff;
     display: flex; align-items: center; justify-content: center;
     font-size: 12px; font-weight: 800;
-    background: linear-gradient(135deg, #4f46e5, #8b5cf6); }
+    background: linear-gradient(135deg, #0f766e, #10b981); }
   h1 { font-size: 28px; margin: 0 0 6px; }
   h2 { font-size: 18px; margin: 30px 0 8px; }
   p, li, td { font-size: 14.5px; }
   a { color: var(--accent); }
-  code { background: #eef0fe; border-radius: 6px; padding: 1px 6px;
+  code { background: #e6f4f1; border-radius: 6px; padding: 1px 6px;
     font-size: 13px; }
-  pre { background: #18181b; color: #e4e4e7; border-radius: 12px;
+  pre { background: #0b1f2a; color: #e4e4e7; border-radius: 12px;
     padding: 16px 18px; overflow-x: auto; font-size: 13px;
     line-height: 1.55; }
   pre code { background: none; padding: 0; color: inherit; }
@@ -44,21 +44,21 @@
   .back { display: inline-block; margin-top: 34px; padding: 11px 20px;
     color: #fff; border-radius: 12px; text-decoration: none;
     font-weight: 600; font-size: 14px;
-    background: linear-gradient(135deg, #4f46e5, #8b5cf6); }
+    background: linear-gradient(135deg, #0f766e, #10b981); }
 
   @media (prefers-color-scheme: dark) {
     :root {
       --bg: #131316; --ink: #ececee; --muted: #9d9da6;
       --line: #27272c; --border: #27272c; --card: #1a1a1f;
-      --accent: #818cf8; --accent-ink: #a5b4fc; --accent-soft: #232345;
-      --ring: rgba(129,140,248,.3); --shadow: 0 1px 3px rgba(0,0,0,.4);
-      --grad: linear-gradient(135deg, #6366f1, #a78bfa);
+      --accent: #2dd4bf; --accent-ink: #5eead4; --accent-soft: #10302b;
+      --ring: rgba(45,212,191,.3); --shadow: 0 1px 3px rgba(0,0,0,.4);
+      --grad: linear-gradient(135deg, #14b8a6, #34d399);
     }
   }
   html { color-scheme: light dark; }
 
   @media (prefers-color-scheme: dark) {
-    code { background: #232345; }
+    code { background: #10302b; }
     pre code { background: none; }
     .note { background: #33290f; border-color: #6b5d33; color: #e7d9a8; }
     th { background: var(--card); }
@@ -82,7 +82,7 @@
 <body>
 <div class="wrap">
   <div class="topnav">
-    <a class="brand" href="/"><span class="mark">ZW</span>OneGov AI</a>
+    <a class="brand" href="/"><span class="mark">RW</span>RegWise AI</a>
     <div class="links">
       <a href="/caselaw.html">Case Law</a>
       <a href="/#pricing">Pricing</a>
@@ -90,7 +90,7 @@
     </div>
   </div>
   <h1>Developer docs</h1>
-  <p>The OneGov AI API lets your software ask questions about Zimbabwe's
+  <p>The RegWise AI API lets your software ask questions about Zimbabwe's
   Constitution, Acts of Parliament, statutory instruments, general
   notices, Government Gazettes and national policies, and get back an
   answer with exact section citations.</p>
@@ -110,7 +110,7 @@
   <pre><code>Authorization: Bearer ogk_your_key_here</code></pre>
 
   <h2>Ask a question</h2>
-  <p><code>POST https://onegovai.app/api/v1/ask</code></p>
+  <p><code>POST https://YOUR-HOST/api/v1/ask</code></p>
   <table>
     <tr><th>Field</th><th>Type</th><th>Description</th></tr>
     <tr><td><code>question</code></td><td>string, required</td>
@@ -120,7 +120,7 @@
       <code>nd</code> for Ndebele.</td></tr>
   </table>
   <p>Example request:</p>
-  <pre><code>curl -X POST https://onegovai.app/api/v1/ask \
+  <pre><code>curl -X POST https://YOUR-HOST/api/v1/ask \
   -H "Authorization: Bearer ogk_your_key_here" \
   -H "Content-Type: application/json" \
   -d '{"question": "What does section 61 of the Constitution say?"}'</code></pre>
@@ -131,7 +131,7 @@
   "sources": [
     {"instrument": "Constitution of Zimbabwe", "citation": "s 61"}
   ],
-  "share_url": "https://onegovai.app/s/ab12cd34ef"
+  "share_url": "https://YOUR-HOST/s/ab12cd34ef"
 }</code></pre>
   <table>
     <tr><th>Field</th><th>Description</th></tr>
@@ -146,7 +146,7 @@
   </table>
 
   <h2>Search the corpus</h2>
-  <p><code>POST https://onegovai.app/api/v1/search</code>: the
+  <p><code>POST https://YOUR-HOST/api/v1/search</code>: the
   same hybrid (vector + keyword) retrieval the agent uses, without the
   LLM. Fast, and ideal for building your own features on the corpus.
   Counts toward the monthly call limit.</p>
@@ -162,7 +162,7 @@
     <tr><td><code>year</code></td><td>int, optional</td>
       <td>Restrict results to instruments of a year.</td></tr>
   </table>
-  <pre><code>curl -X POST https://onegovai.app/api/v1/search \
+  <pre><code>curl -X POST https://YOUR-HOST/api/v1/search \
   -H "Authorization: Bearer ogk_your_key_here" \
   -H "Content-Type: application/json" \
   -d '{"query": "minimum wage domestic workers", "top_k": 5}'</code></pre>
@@ -172,7 +172,7 @@
   <code>download_url</code> for the original gazetted document.</p>
 
   <h2>Check your usage</h2>
-  <p><code>GET https://onegovai.app/api/v1/usage</code>: the
+  <p><code>GET https://YOUR-HOST/api/v1/usage</code>: the
   key's consumption this month. Free: does <em>not</em> count as a
   call.</p>
   <pre><code>{"month": "2026-07", "used": 143, "limit": 1000,
@@ -182,7 +182,7 @@
   <pre><code>import requests
 
 r = requests.post(
-    "https://onegovai.app/api/v1/ask",
+    "https://YOUR-HOST/api/v1/ask",
     headers={"Authorization": "Bearer ogk_your_key_here"},
     json={"question": "What is the minimum wage law in Zimbabwe?"},
     timeout=60,
@@ -191,7 +191,7 @@ r.raise_for_status()
 print(r.json()["answer"])</code></pre>
 
   <h2>JavaScript example</h2>
-  <pre><code>const r = await fetch("https://onegovai.app/api/v1/ask", {
+  <pre><code>const r = await fetch("https://YOUR-HOST/api/v1/ask", {
   method: "POST",
   headers: {
     "Authorization": "Bearer ogk_your_key_here",
@@ -259,7 +259,7 @@ console.log(data.answer);</code></pre>
       <code>?page=</code> and <code>?page_size=</code> (max 100).</td></tr>
   </table>
   <p>Example: list this year's statutory instruments:</p>
-  <pre><code>curl "https://onegovai.app/api/catalog?doc_type=si&amp;year=2026"</code></pre>
+  <pre><code>curl "https://YOUR-HOST/api/catalog?doc_type=si&amp;year=2026"</code></pre>
 
   <h2>Good to know</h2>
   <ul>
@@ -274,11 +274,11 @@ console.log(data.answer);</code></pre>
 
   <h2>Support</h2>
   <p>Questions, bug reports or higher-volume needs:
-  <a href="mailto:kudziezhuwaki@gmail.com?subject=OneGov%20AI%20API">kudziezhuwaki@gmail.com</a>.
+  <a href="mailto:kudziezhuwaki@gmail.com?subject=RegWise%20AI%20API">kudziezhuwaki@gmail.com</a>.
   Breaking API changes will be announced on this page ahead of time.</p>
 
   <a class="back" href="/app.html">Back to the app</a>
-  <div class="pagefoot">&copy; OneGov AI &middot; <a href="/about.html">About</a> &middot; <a href="/privacy.html">Privacy</a> &middot; <a href="/terms.html">Terms</a> &middot; <a href="mailto:kudziezhuwaki@gmail.com">Contact</a></div>
+  <div class="pagefoot">&copy; RegWise AI &middot; <a href="/about.html">About</a> &middot; <a href="/privacy.html">Privacy</a> &middot; <a href="/terms.html">Terms</a> &middot; <a href="mailto:kudziezhuwaki@gmail.com">Contact</a></div>
 </div>
 </body>
 </html>

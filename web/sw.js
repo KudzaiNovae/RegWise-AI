@@ -1,6 +1,6 @@
 /* OneGov service worker: network-first for the app shell, never caches
    API calls. Makes the app installable and lets the shell load offline. */
-const CACHE = 'onegov-v1';
+const CACHE = 'regwise-v1';
 
 self.addEventListener('install', e => self.skipWaiting());
 self.addEventListener('activate', e => {

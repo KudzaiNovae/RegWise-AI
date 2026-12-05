@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="theme-color" id="meta-theme" content="#f9f9fb">
-<title>OneGov | Zimbabwe's Constitution, Acts, statutory instruments and notices</title>
+<meta name="theme-color" id="meta-theme" content="#f6f8f7">
+<title>RegWise | Zimbabwe's Constitution, Acts, statutory instruments and notices</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -15,28 +15,28 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.0/purify.min.js"></script>
 <style>
   :root {
-    --bg: #f9f9fb;
+    --bg: #f6f8f7;
     --side-bg: #f4f4f5;
-    --ink: #18181b;
+    --ink: #0b1f2a;
     --muted: #71717a;
     --border: #e4e4e7;
     --user-bubble: #f1f1f4;
     --hover: #ebebee;
-    --accent: #4f46e5;
-    --accent-2: #8b5cf6;
-    --accent-soft: #eef0fe;
-    --accent-ink: #4338ca;
-    --gold: #6d28d9;
-    --gold-soft: #f3eefe;
+    --accent: #0f766e;
+    --accent-2: #10b981;
+    --accent-soft: #e6f4f1;
+    --accent-ink: #115e59;
+    --gold: #b45309;
+    --gold-soft: #fdf4e3;
     --card: #ffffff;
     --shadow: 0 1px 3px rgba(0,0,0,.07);
     --shadow-lg: 0 8px 30px rgba(0,0,0,.10);
     --code-bg: #f4f4f5;
     --error-bg: #fdf3f3;
     --error-border: #e2b4b4;
-    --ring: rgba(99,102,241,.18);
-    --grad: linear-gradient(135deg, #4f46e5, #8b5cf6);
-    --glow: 0 4px 16px rgba(99,102,241,.30);
+    --ring: rgba(20,184,166,.18);
+    --grad: linear-gradient(135deg, #0f766e, #10b981);
+    --glow: 0 4px 16px rgba(20,184,166,.30);
   }
   [data-theme="dark"] {
     --bg: #131316;
@@ -46,21 +46,21 @@
     --border: #27272c;
     --user-bubble: #232329;
     --hover: #1e1e23;
-    --accent: #818cf8;
-    --accent-2: #a78bfa;
-    --accent-soft: #232345;
-    --accent-ink: #a5b4fc;
-    --gold: #a78bfa;
-    --gold-soft: #2a2345;
+    --accent: #2dd4bf;
+    --accent-2: #34d399;
+    --accent-soft: #10302b;
+    --accent-ink: #5eead4;
+    --gold: #fbbf24;
+    --gold-soft: #2d2413;
     --card: #1a1a1f;
     --shadow: 0 1px 3px rgba(0,0,0,.4);
     --shadow-lg: 0 8px 30px rgba(0,0,0,.55);
     --code-bg: #232328;
     --error-bg: #3a2727;
     --error-border: #7a4444;
-    --ring: rgba(129,140,248,.22);
-    --grad: linear-gradient(135deg, #6366f1, #a78bfa);
-    --glow: 0 4px 16px rgba(99,102,241,.45);
+    --ring: rgba(45,212,191,.22);
+    --grad: linear-gradient(135deg, #14b8a6, #34d399);
+    --glow: 0 4px 16px rgba(20,184,166,.45);
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0;
@@ -955,8 +955,8 @@
   [data-theme="dark"] .b-badge.gn { color: #fbbf24; }
   [data-theme="dark"] .b-badge.gazette { color: #f472b6; }
   [data-theme="dark"] .b-badge.policy { color: #22d3ee; }
-  .b-badge.report { color: #6d28d9; background: rgba(139,92,246,.13); }
-  [data-theme="dark"] .b-badge.report { color: #a78bfa; }
+  .b-badge.report { color: #b45309; background: rgba(16,185,129,.13); }
+  [data-theme="dark"] .b-badge.report { color: #34d399; }
   .b-item .act-btn {
     font-size: 12px; color: var(--accent);
     border: 1px solid var(--border); border-radius: 7px;
@@ -1134,8 +1134,8 @@
   <aside id="sidebar">
     <a class="side-head" href="/" title="Back to home"
        style="text-decoration:none;color:inherit">
-      <div class="brand-mark">ZW</div>
-      <div class="brand-name">OneGov <span class="beta-tag">Beta</span></div>
+      <div class="brand-mark">RW</div>
+      <div class="brand-name">RegWise <span class="beta-tag">Beta</span></div>
     </a>
     <button class="new-chat-btn" onclick="newChat()">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
@@ -1151,7 +1151,7 @@
         <span id="theme-icon">&#9789;</span><span id="theme-text">Dark mode</span>
       </button>
       <button class="theme-btn" onclick="openAbout()">
-        <span>&#9432;</span><span>About OneGov</span>
+        <span>&#9432;</span><span>About RegWise</span>
       </button>
       <button class="theme-btn" onclick="openUpgrade()" id="side-upgrade">
         <span>&#9733;</span><span>Plans &amp; upgrade</span>
@@ -1177,7 +1177,7 @@
           <span class="acct-sub" id="acct-sub">or create a free account</span>
         </span>
       </button>
-      <div class="credit">&copy; OneGov AI</div>
+      <div class="credit">&copy; RegWise AI</div>
     </div>
   </aside>
   <div id="overlay" onclick="closeSidebar()"></div>
@@ -1240,7 +1240,7 @@
       <div class="qleft" id="qleft" style="display:none"></div>
       <div class="composer">
         <textarea id="input" rows="1"
-          placeholder="Ask about an Act, statutory instrument, notice, or the Constitution…"
+          placeholder="Ask a compliance question: an Act, SI, ZIMRA, RBZ or POTRAZ rule…"
           onkeydown="onKey(event)" oninput="autosize(this)"></textarea>
         <button class="send-btn" id="send" onclick="sendOrStop()" title="Send" aria-label="Send message">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
@@ -1249,7 +1249,7 @@
         </button>
       </div>
       <div class="disclaimer">
-        OneGov shares Zimbabwe's officially gazetted laws as general
+        RegWise shares Zimbabwe's officially gazetted laws as general
         information, not legal advice. Records are updated regularly
         and the official government sites remain the authoritative source.
         &nbsp;&middot;&nbsp;
@@ -1261,7 +1261,7 @@
         &nbsp;&middot;&nbsp;
         <a href="/docs.html" target="_blank"
            style="color:inherit">API</a>
-        &nbsp;&middot;&nbsp; &copy; OneGov AI
+        &nbsp;&middot;&nbsp; &copy; RegWise AI
       </div>
     </div>
   </div>
@@ -1347,7 +1347,7 @@ function applyTheme(t, persist) {
   document.getElementById('theme-icon').innerHTML =
     t === 'dark' ? '&#9788;' : '&#9789;';
   document.getElementById('meta-theme').content =
-    t === 'dark' ? '#131316' : '#f9f9fb';
+    t === 'dark' ? '#131316' : '#f6f8f7';
   if (persist) localStorage.setItem(LS_THEME, t);
 }
 function toggleTheme() {
@@ -1497,7 +1497,7 @@ function paintCaselaw() {
   if (b) b.classList.toggle('toggled', caselawMode);
   if (input) input.placeholder = caselawMode
     ? 'Ask about case law: precedent, how courts applied a section…'
-    : 'Ask about an Act, statutory instrument, notice, or the Constitution…';
+    : 'Ask a compliance question: an Act, SI, ZIMRA, RBZ or POTRAZ rule…';
 }
 
 /* "(consolidated as at YYYY-MM-DD)" in a title -> vintage info */
@@ -1512,49 +1512,60 @@ function vintageOf(title) {
 }
 function vintageChip(v) {
   return `<span class="vintage${v.old ? '' : ' fresh'}" title="Consolidated text as at ${v.date}.${
-    v.old ? ' Later amendments may not be reflected, so ask OneGov about amendments after this date to be sure.' : ''
+    v.old ? ' Later amendments may not be reflected, so ask RegWise about amendments after this date to be sure.' : ''
   }">as at ${v.date}</span>`;
+}
+
+/* Check mode: turn a short business profile into a grounded
+   obligations question. It runs through the same cited-answer agent. */
+function checkBusiness() {
+  const d = prompt('Describe your business in a line or two: sector, '
+    + 'where, staff count, rough turnover, and any personal data you keep.',
+    'Retail shop in Harare, 12 staff, VAT registered, keeps customer phone numbers');
+  if (!d || !d.trim()) return;
+  ask('Check my business: ' + d.trim() + '. List the licences, '
+    + 'registrations, filings and data-protection duties that apply to '
+    + 'this business. For each give the section that imposes it, and any '
+    + 'deadline or penalty the text sets. Say which items you could not '
+    + 'confirm from the sources.');
 }
 
 function welcomeHTML() {
   const pool = [
-    ['Latest', 'What are the most recent statutory instruments?'],
-    ['New Acts', 'Which Acts of Parliament were passed this year?'],
-    ['Recent notices', 'What are the latest general notices?'],
-    ['Constitution', 'What does the Constitution say about freedom of expression?'],
-    ['Rights', 'What are my rights when arrested by the police?'],
-    ['Labour', 'What does the Labour Act say about termination of employment?'],
-    ['Business', 'How do I register a private company in Zimbabwe?'],
-    ['Tax', 'What are the current income tax bands?'],
-    ['Land', 'What does the law say about agricultural land ownership?'],
-    ['Marriage', 'What are the requirements for a civil marriage?'],
-    ['Elections', 'How does the Electoral Act regulate voter registration?'],
-    ['Currency', 'Which statutory instruments regulate the use of foreign currency?'],
-    ['Property', 'What is the process for transferring immovable property?'],
-    ['Employment', 'What notice period applies when resigning from a job?'],
-    ['Mining', 'How do I apply for a mining claim in Zimbabwe?'],
-    ['Divorce', 'How is property shared on divorce under Zimbabwean law?'],
-    ['Inheritance', 'What happens to an estate when someone dies without a will?'],
-    ['Traffic', 'What are the penalties for driving without a licence?'],
-    ['Consumer', 'What are my rights when a shop refuses a refund?'],
-    ['Immigration', 'What are the requirements for a work permit in Zimbabwe?'],
-    ['Data', 'What does the Data Protection Act require of businesses?'],
-    ['Tenders', 'How does public procurement law regulate government tenders?'],
+    ['Data protection', 'Do I need a data controller licence under SI 155 of 2024?'],
+    ['Tax', 'What is the penalty for late payment of PAYE to ZIMRA?'],
+    ['Tax', 'When must a business register for VAT, and what is the threshold?'],
+    ['Labour', 'What notice period does the Labour Act require to terminate an employee?'],
+    ['Labour', 'How much maternity leave must an employer give?'],
+    ['NSSA', 'What are an employer\'s NSSA registration and contribution obligations?'],
+    ['ZIMDEF', 'Which employers must pay the ZIMDEF levy, and at what rate?'],
+    ['Company', 'What annual returns must a private company file with the Registrar?'],
+    ['Company', 'What are a director\'s duties under the Companies and Other Business Entities Act?'],
+    ['Currency', 'Which statutory instruments regulate pricing in foreign currency?'],
+    ['RBZ', 'What exchange control rules apply to paying a foreign supplier?'],
+    ['POTRAZ', 'What licence does a business need to offer internet or mobile services?'],
+    ['Consumer', 'What must a shop do when a customer asks for a refund?'],
+    ['Latest', 'What are the most recent statutory instruments that affect businesses?'],
+    ['Health & safety', 'What workplace health and safety duties does an employer have?'],
+    ['Procurement', 'How do I register as a supplier for government tenders?'],
   ];
-  const cards = pool.sort(() => Math.random() - 0.5).slice(0, 3);
+  const cards = pool.sort(() => Math.random() - 0.5).slice(0, 2);
   return `<div class="welcome">
-    <div class="mark">ZW</div>
+    <div class="mark">RW</div>
     <h2>${t('welcome')}</h2>
-    <p>OneGov answers questions about the Constitution, Acts of
-       Parliament, statutory instruments, general notices, Government
-       Gazettes and national policies. Every answer comes straight from
-       the gazetted texts, with section references, and you can open
-       the original PDF right beside the answer to verify it.</p>
+    <p>RegWise answers compliance questions for Zimbabwean businesses
+       from the Acts, statutory instruments, regulator notices and
+       Government Gazettes. Every answer cites the exact section, flags
+       any deadline or penalty, and you can open the original text right
+       beside it to verify.</p>
     <div class="cards">` +
     cards.map(([cat, q]) =>
       `<button class="card" onclick="ask(${JSON.stringify(q).replace(/"/g,'&quot;')})">
          <span class="cat">${cat}</span>${q}</button>`).join('') +
-    `<button class="card" onclick="openDraft()">
+    `<button class="card" onclick="checkBusiness()">
+       <span class="cat">&#10003; Check</span>Check my business: list
+       the licences, registrations and filings that apply to me</button>
+    <button class="card" onclick="openDraft()">
        <span class="cat">&#9998; Draft</span>Draft a legal document:
        demand, contract, affidavit, court papers and more</button>
     </div>
@@ -1659,7 +1670,7 @@ function msgHTML(m, isLast, idx) {
        </div>`
     : '';
   return `<div class="row bot${m.error ? ' error' : ''}">
-    <div class="avatar">ZW</div>
+    <div class="avatar">RW</div>
     <div class="bot-body">${tags}<div class="md">${md(m.text)}</div>${unv}${draftRow}${srcs}${fuBtn}
       <div class="bot-tools">${tools}</div>
     </div></div>`;
@@ -1897,8 +1908,8 @@ function exportChat() {
 
 function exportChatMd() {
   const lines = current.messages.map(m =>
-    (m.role === 'user' ? '## You\n\n' : '## OneGov\n\n') + m.text);
-  const mdText = `# ${current.title || 'OneGov chat'}\n\n` +
+    (m.role === 'user' ? '## You\n\n' : '## RegWise\n\n') + m.text);
+  const mdText = `# ${current.title || 'RegWise chat'}\n\n` +
     lines.join('\n\n---\n\n') + '\n';
   const blob = new Blob([mdText], { type: 'text/markdown' });
   const a = document.createElement('a');
@@ -1956,7 +1967,7 @@ function scrollIfNear() { if (nearBottom()) scrollDown(true); }
 function typingRow() {
   const el = document.createElement('div');
   el.className = 'row bot';
-  el.innerHTML = `<div class="avatar">ZW</div><div class="bot-body">
+  el.innerHTML = `<div class="avatar">RW</div><div class="bot-body">
     <div class="searches live-tags"></div>
     <div class="typing"><span class="lbl">Thinking</span>
     <span class="dot"></span><span class="dot"></span><span class="dot"></span></div></div>`;
@@ -1982,7 +1993,7 @@ function typewriter(text, searches, steps) {
     : '';
   const row = document.createElement('div');
   row.className = 'row bot';
-  row.innerHTML = `<div class="avatar">ZW</div>
+  row.innerHTML = `<div class="avatar">RW</div>
     <div class="bot-body">${tags}<div class="md"></div></div>`;
   thread.appendChild(row);
   const mdEl = row.querySelector('.md');
@@ -2241,7 +2252,7 @@ function draftStep1() {
   modalBox.innerHTML = `<h3>Draft a document
     <button class="x" onclick="closeModal()">&times;</button></h3>
     <div class="auth-body">
-      <p class="draft-lead">Changamire looks up the governing law, then
+      <p class="draft-lead">RegWise looks up the governing law, then
         writes a first draft with citations. What do you need?</p>
       <div class="draft-types" id="draft-types">
         ${DRAFT_GROUPS.map(([g, keys]) =>
@@ -2564,7 +2575,7 @@ function sendFeedback(idx, v, btn) {
 
 function copyCite(btn) {
   const text = btn.closest('.bot-body').querySelector('.md').innerText;
-  const cite = text + '\n\nSource: OneGov AI, ' + location.origin;
+  const cite = text + '\n\nSource: RegWise AI, ' + location.origin;
   navigator.clipboard.writeText(cite).then(() => {
     btn.textContent = 'Copied';
     setTimeout(() => btn.textContent = 'Cite', 1500);
@@ -2578,7 +2589,7 @@ function waShare(idx) {
   for (let i = idx - 1; i >= 0; i--)
     if (current.messages[i].role === 'user') { q = current.messages[i].text; break; }
   const url = m.aid ? location.origin + '/s/' + m.aid : location.origin;
-  const text = 'Q: ' + q + '\n\nAnswered by OneGov AI, Zimbabwe\u2019s ' +
+  const text = 'Q: ' + q + '\n\nAnswered by RegWise AI, Zimbabwe\u2019s ' +
                'laws, with exact section references:\n' + url;
   window.open('https://wa.me/?text=' + encodeURIComponent(text),
               '_blank', 'noopener');
@@ -2592,10 +2603,10 @@ function shareMsg(idx, btn) {
     if (current.messages[i].role === 'user') { q = current.messages[i].text; break; }
   // Prefer a permanent link to this exact answer
   const url = m.aid ? location.origin + '/s/' + m.aid : location.origin;
-  const text = 'Q: ' + q + '\n\nAnswered by OneGov AI with exact section ' +
+  const text = 'Q: ' + q + '\n\nAnswered by RegWise AI with exact section ' +
                'references:\n' + url;
   if (navigator.share) {
-    navigator.share({ title: 'OneGov AI', text, url }).catch(() => {});
+    navigator.share({ title: 'RegWise AI', text, url }).catch(() => {});
   } else {
     navigator.clipboard.writeText(text).then(() => {
       btn.textContent = 'Link copied';
@@ -3103,20 +3114,20 @@ async function bulkZip(type, year) {
 
 function openAbout() {
   modalWrap.classList.add('show');
-  modalBox.innerHTML = `<h3>About OneGov AI
+  modalBox.innerHTML = `<h3>About RegWise AI
     <button class="x" onclick="closeModal()">&times;</button></h3>
     <div class="about-body">
-      <p><strong>OneGov AI is currently in beta.</strong> It works, but
+      <p><strong>RegWise AI is currently in beta.</strong> It works, but
       you may still meet rough edges; answers, coverage and features
       are being improved continuously. Thank you for your patience and
       feedback while we polish it.</p>
-      <p><strong>OneGov AI</strong> answers questions about Zimbabwean law
+      <p><strong>RegWise AI</strong> answers questions about Zimbabwean law
       using the actual gazetted texts (the Constitution, Acts of
       Parliament, statutory instruments and general notices) and cites
       the exact sections it relies on.</p>
-      <p><strong>Is OneGov legal?</strong> Yes. OneGov is an independent
+      <p><strong>Is RegWise legal?</strong> Yes. RegWise is an independent
       public-information service. Zimbabwe's gazetted laws are public
-      documents, and OneGov simply makes them easier to search and
+      documents, and RegWise simply makes them easier to search and
       understand. Answers are general information, not legal advice;
       for advice on your specific situation, consult a registered legal
       practitioner.</p>
@@ -3265,7 +3276,7 @@ function _planBtn(plan, label) {
 function openUpgrade(msg) {
   modalWrap.classList.add('show');
   modalBox.classList.remove('slim');
-  modalBox.innerHTML = `<h3>Upgrade OneGov
+  modalBox.innerHTML = `<h3>Upgrade RegWise
     <button class="x" onclick="closeModal()">&times;</button></h3>
     <div class="auth-body">
       ${msg ? `<div class="auth-notice">${msg}</div>` : ''}
@@ -3306,7 +3317,7 @@ function openUpgrade(msg) {
       processed securely by Paynow, with no auto-renewal. You are paying
       for the AI assistant only; every official document stays free for
       everyone to browse, read and download. Payments go toward the
-      hosting and running costs that keep OneGov AI online.
+      hosting and running costs that keep RegWise AI online.
       Free plan: 5 questions a day, resets at midnight.</div>
     </div>`;
 }
@@ -3331,7 +3342,7 @@ async function startCheckout(plan) {
     const d = data.detail;
     err.innerHTML = ((typeof d === 'string' ? d : (d && d.message))
       || 'Could not start the payment.')
-      + ' <a href="mailto:kudziezhuwaki@gmail.com?subject=OneGov%20AI%20upgrade">Contact us</a>.';
+      + ' <a href="mailto:kudziezhuwaki@gmail.com?subject=RegWise%20AI%20upgrade">Contact us</a>.';
   } catch {
     err.textContent = 'Network problem. Please try again.';
   }
@@ -3380,7 +3391,7 @@ if (new URLSearchParams(location.search).get('paid')) {
           Paynow reported the payment as cancelled or failed, so your
           plan was not activated. You can
           <a href="#" onclick="openUpgrade(); return false;">try again</a>
-          or <a href="mailto:kudziezhuwaki@gmail.com?subject=OneGov%20AI%20payment">contact us</a>.`;
+          or <a href="mailto:kudziezhuwaki@gmail.com?subject=RegWise%20AI%20payment">contact us</a>.`;
         return;
       }
     } catch {}
@@ -3393,7 +3404,7 @@ if (new URLSearchParams(location.search).get('paid')) {
     if (w) w.innerHTML = `Payment not confirmed yet. If you completed it,
       your plan will activate within a few minutes; check back in
       your account. Otherwise
-      <a href="mailto:kudziezhuwaki@gmail.com?subject=OneGov%20AI%20payment">contact us</a>.`;
+      <a href="mailto:kudziezhuwaki@gmail.com?subject=RegWise%20AI%20payment">contact us</a>.`;
   };
   poll();
 }
@@ -3411,7 +3422,7 @@ function openAuth(mode, notice) {
     <button class="x" onclick="closeModal()">&times;</button></h3>
     <div class="auth-body">
       <div class="auth-hero">
-        <div class="mark">ZW</div>
+        <div class="mark">RW</div>
         <h4>${signup ? 'Create your free account' : 'Welcome back'}</h4>
         <p>${signup
           ? '5 free questions a day \u00b7 chat history \u00b7 3 languages'
@@ -3488,7 +3499,7 @@ function openForgot() {
     <button class="x" onclick="closeModal()">&times;</button></h3>
     <div class="auth-body">
       <div class="auth-hero">
-        <div class="mark">ZW</div>
+        <div class="mark">RW</div>
         <h4>Reset your password</h4>
         <p>We will email you a link to set a new one.</p>
       </div>
@@ -3730,7 +3741,7 @@ async function openKeys() {
   modalBox.innerHTML = `<h3>API keys
     <button class="x" onclick="closeModal()">&times;</button></h3>
     <div class="auth-body">
-      <p style="font-size:13px;color:var(--muted)">Use OneGov from your
+      <p style="font-size:13px;color:var(--muted)">Use RegWise from your
       own software: <code>POST /api/v1/ask</code> with
       <code>Authorization: Bearer &lt;key&gt;</code> and JSON
       <code>{"question": "..."}</code>. See the
