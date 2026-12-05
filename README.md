@@ -14,15 +14,57 @@ short_description: Compliance assistant for Zimbabwean businesses
 
 Compliance assistant for Zimbabwean businesses — powered by retrieval-augmented generation over the Constitution, Acts, statutory instruments, and Government Gazette notices.
 
+**Powered by CAIMEx & Econet AI** | Built for the Econet E-Novate Hackathon
+
+## Inspiration
+
+Running a business in Zimbabwe means being bound by hundreds of laws you have never read. The Companies and Other Business Entities Act, the Labour Act, the Income Tax Act, the Cyber and Data Protection Act, the Consumer Protection Act, exchange control regulations, and a steady stream of Statutory Instruments that amend them. SI 155 of 2024 is the case in point: every data controller had to be licensed by 12 March 2025, inspections began 1 September 2026, and most SMEs found out from a Facebook post. The law is published, but it is not accessible. We wanted a tool that reads it for you and shows its sources.
+
 ## What it does
 
-| Pillar | Description |
-|--------|-------------|
-| **Ask** | Natural-language Q&A with cited legislation |
-| **Watch** | Monitor regulatory changes relevant to your sector |
-| **Check** | Compliance checklist against your business profile |
-| **Review** | Upload a contract or policy document for risk analysis |
-| **Draft** | Generate compliance documents, clauses, and memos |
+RegWise AI is a multilingual legal and regulatory assistant for Zimbabwean businesses. An owner, compliance officer, HR lead or accountant asks a plain question in English, Shona or Ndebele: "Do I need a data controller licence?", "What notice period does the Labour Act require?", "What is the penalty for late PAYE?" RegWise retrieves the relevant sections from the Acts, Statutory Instruments and regulator notices that apply to businesses, answers with the exact section cited, and attaches any deadline or penalty it finds. If nothing in the law supports an answer, it refuses instead of guessing.
+
+Five modes:
+
+1. **Ask**: grounded question answering with section level citations across the Constitution, Acts, SIs and regulator circulars (RBZ, ZIMRA, POTRAZ, NSSA, ZIMDEF).
+2. **Watch**: new SIs and notices are ingested as gazetted, matched to the sector and size of a business, and surfaced as obligation and deadline alerts.
+3. **Check**: a business describes itself (sector, staff count, turnover, data handled) and RegWise lists the licences, registrations and filings that apply to it, with a compliance score (0-100).
+4. **Review**: upload a contract or policy document for risk analysis against current legislation.
+5. **Draft**: generate compliance documents, clauses, and memos grounded in the law.
+
+## How we built it
+
+- **Corpus**: Zimbabwean legislation from ZimLII, Veritas and the Government Gazette, filtered to the Acts and SIs that bind businesses, plus regulator circulars and public notices.
+- **Ingestion**: pdfplumber and BeautifulSoup extract PDFs and HTML; scanned Gazettes go through ocrmypdf. A section aware chunker keeps clause boundaries and attaches legal metadata (act, SI number, section, commencement date).
+- **Retrieval**: hybrid search. Chroma vector index with local MiniLM embeddings plus BM25 keyword search, fused with reciprocal rank fusion so section numbers and exact legal terms are never lost.
+- **Reasoning**: open weight models served through CAIMEx in a tool use loop. The model calls `search_legislation`, reads the returned sections, and answers only from them. A grounding prompt forces every claim to carry a citation and refuses when the context does not support an answer; an extraction prompt pulls dates, obligations and penalties into structured fields.
+- **Cross lingual retrieval**: Shona and Ndebele queries are embedded and matched against the English corpus, so legislation does not need translating.
+- **Frontend**: FastAPI wrapper over the agent and a single page app: ask box, answer, cited section panel showing the original text, deadline and penalty chips.
+- **APIs**: compliance score endpoint (`/api/score`), WhatsApp webhook (`/api/whatsapp`) for Twilio integration, and a B2B API (`/api/v1/score`) for bank and fintech compliance checks.
+- **Model abstraction**: the LLM client is swappable between CAIMEx, a locally hosted model for data residency, and commercial APIs.
+
+## Challenges we ran into
+
+Gazette PDFs are scanned inconsistently, so OCR quality drove retrieval quality and we rebuilt the chunker around section boundaries. Amendments are the hard part: an SI often changes one subsection of an Act, so the agent must retrieve both and reason about which is in force. Deadline extraction had to handle relative dates ("within 90 days of publication") as well as absolute ones. Ndebele retrieval needed careful evaluation because embedding models cover it less well than Shona.
+
+## Accomplishments that we're proud of
+
+- Section level citations on every answer, with the original legal text visible beside it.
+- A refusal path that works: questions the law does not answer get "not found in the sources" rather than a confident guess.
+- Shona and Ndebele questions answered against English legislation without translating the corpus.
+- The Check mode, which turns a two line business description into a list of applicable obligations with sources and a compliance score.
+- A WhatsApp bot so businesses can query compliance from their phone.
+- Runs on open weight models via CAIMEx, so the whole stack can be hosted in Zimbabwe.
+
+## What we learned
+
+Citations matter more than fluency. Testers trusted a short answer with the section visible far more than a polished paragraph without one. Refusing well is a feature. Hybrid retrieval is non negotiable for legal text, because pure vector search loses section numbers. And most business owners do not know which law to ask about, so the Check mode matters as much as the Ask mode.
+
+## What's next for RegWise AI
+
+In force tracking so repealed and amended provisions are flagged automatically. A scheduled Gazette scraper so Watch mode runs without human upload. Sector packs for retail, agriculture, transport, fintech and telecoms. A 50 question evaluation set per sector built with practising lawyers. EcoCash micro-payments for per-query WhatsApp access.
+
+---
 
 ## Architecture
 
