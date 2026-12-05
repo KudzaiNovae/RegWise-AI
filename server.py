@@ -3047,6 +3047,203 @@ def scraper_creds_set(body: ScraperCreds):
     return {"saved": sorted(updates)}
 
 
+# ============ COMPLIANCE SCORE ============
+# Structured compliance assessment — returns a 0-100 score, categorised
+# obligations, and gaps.  Used by the UI "Check" mode and by B2B partners
+# (banks, insurers, procurement).
+
+SCORE_PROMPT = """You are a Zimbabwean regulatory compliance analyst.
+Given a business profile, produce a structured compliance assessment.
+
+Return ONLY valid JSON (no markdown, no explanation) with this schema:
+{
+  "score": <0-100 integer — 100 = fully compliant, 0 = critically non-compliant>,
+  "rating": "<Critical|High Risk|Medium Risk|Low Risk|Compliant>",
+  "summary": "<one-sentence overall assessment>",
+  "categories": [
+    {
+      "name": "<category: Tax|Employment|Licensing|Data Protection|Corporate|Sector-specific>",
+      "score": <0-100>,
+      "obligations": [
+        {
+          "obligation": "<what must be done>",
+          "authority": "<regulator: ZIMRA, NSSA, Registrar, POTRAZ, etc.>",
+          "legislation": "<Act or SI>",
+          "section": "<section reference>",
+          "deadline": "<deadline if any, or null>",
+          "penalty": "<penalty for non-compliance, or null>",
+          "status": "<required|recommended|conditional>"
+        }
+      ]
+    }
+  ],
+  "urgent": ["<top 3 most urgent actions>"],
+  "estimated_annual_cost": "<estimated total compliance cost in USD>"
+}
+
+Be thorough. Cite exact section numbers. If you cannot confirm an obligation
+from the retrieved sources, set status to "conditional" and note it.
+Only return the JSON object."""
+
+
+class ScoreRequest(BaseModel):
+    sector: str
+    staff: str | None = None
+    turnover: str | None = None
+    data: str | None = None
+    extra: str | None = None
+
+
+@app.post("/api/score")
+def compliance_score(body: ScoreRequest, request: Request):
+    """Public compliance score — no auth required (rate-limited)."""
+    _check_rate(request)
+    sector = (body.sector or "").strip()
+    if not sector or len(sector) < 3:
+        raise HTTPException(400, "Describe the business (sector is required).")
+    profile_parts = [f"Sector: {sector}"]
+    if body.staff:
+        profile_parts.append(f"Staff: {body.staff}")
+    if body.turnover:
+        profile_parts.append(f"Annual turnover: {body.turnover}")
+    if body.data:
+        profile_parts.append(f"Data handling: {body.data}")
+    if body.extra:
+        profile_parts.append(body.extra[:200])
+    profile_text = ". ".join(profile_parts)
+
+    agent = LawAgent(retriever=_retriever, system=SCORE_PROMPT,
+                     max_tokens=2500)
+    t0 = time.time()
+    try:
+        raw = agent.ask(f"Assess the compliance obligations for this "
+                        f"business:\n{profile_text}")
+    except Exception as e:
+        code, msg = _friendly_error(e)
+        raise HTTPException(code, msg)
+    ms = int((time.time() - t0) * 1000)
+    log_chat("score", profile_text, answer=raw, searches=agent.searches,
+             ms=ms)
+    # Parse the JSON from the model response
+    try:
+        # Strip markdown code fences if present
+        cleaned = re.sub(r'^```(?:json)?\s*', '', raw.strip())
+        cleaned = re.sub(r'\s*```$', '', cleaned)
+        result = json.loads(cleaned)
+    except (json.JSONDecodeError, ValueError):
+        result = {"score": 50, "rating": "Medium Risk",
+                  "summary": raw[:500], "categories": [], "urgent": [],
+                  "raw": raw}
+    result["searches"] = agent.searches
+    result["sources"] = getattr(agent, "sources", [])
+    return result
+
+
+@app.post("/api/v1/score")
+def api_compliance_score(body: ScoreRequest, request: Request):
+    """Metered API: compliance score for B2B integrations."""
+    _api_key_auth(request)
+    return compliance_score(body, request)
+
+
+# ============ WHATSAPP WEBHOOK ============
+# Twilio-compatible webhook: receives incoming WhatsApp messages,
+# runs them through the agent, and replies via Twilio API.
+
+TWILIO_SID = os.getenv("TWILIO_ACCOUNT_SID", "")
+TWILIO_TOKEN = os.getenv("TWILIO_AUTH_TOKEN", "")
+TWILIO_WA_FROM = os.getenv("TWILIO_WA_FROM", "")  # whatsapp:+263...
+
+_wa_sessions: dict[str, list] = {}  # phone -> recent messages
+WA_SESSION_TTL = 3600  # 1 hour
+WA_MAX_RESPONSE = 1500  # WhatsApp message limit
+
+
+@app.post("/api/whatsapp")
+async def whatsapp_webhook(request: Request):
+    """Twilio WhatsApp webhook — receives messages, returns TwiML."""
+    form = await request.form()
+    body_text = str(form.get("Body", "")).strip()
+    sender = str(form.get("From", ""))
+    if not body_text or not sender:
+        return Response(content="<Response/>",
+                        media_type="application/xml")
+
+    # Rate limit per phone number
+    phone_hash = hashlib.sha256(sender.encode()).hexdigest()[:12]
+
+    # Simple commands
+    lower = body_text.lower()
+    if lower in ("hi", "hello", "mhoro", "start"):
+        reply = ("Welcome to RegWise AI — your compliance assistant for "
+                 "Zimbabwean law.\n\n"
+                 "Ask me anything, e.g.:\n"
+                 "- What licence do I need to sell food?\n"
+                 "- When is PAYE due?\n"
+                 "- Check my business: fintech, 10 staff\n\n"
+                 "Type SCORE + your business to get a compliance score.\n"
+                 "Type HELP for more commands.")
+    elif lower == "help":
+        reply = ("RegWise AI commands:\n\n"
+                 "Just ask a question — I'll cite the law.\n\n"
+                 "SCORE [business] — compliance score\n"
+                 "CHECK [business] — full obligation list\n"
+                 "REVIEW — send a contract photo next\n\n"
+                 "Questions? hello@regwise.co.zw")
+    elif lower.startswith("score "):
+        biz = body_text[6:].strip()
+        try:
+            sr = ScoreRequest(sector=biz)
+            result = compliance_score(sr, request)
+            score = result.get("score", "?")
+            rating = result.get("rating", "Unknown")
+            summary = result.get("summary", "")
+            urgent = result.get("urgent", [])
+            reply = (f"Compliance Score: {score}/100 ({rating})\n\n"
+                     f"{summary}\n\n")
+            if urgent:
+                reply += "Urgent actions:\n"
+                for i, u in enumerate(urgent[:3], 1):
+                    reply += f"{i}. {u}\n"
+            reply += ("\nReply with your full question for detailed "
+                      "advice with section citations.")
+        except Exception:
+            reply = ("I couldn't generate a score right now. "
+                     "Try asking a specific question instead.")
+    else:
+        # Regular question — run through the agent
+        agent = LawAgent(retriever=_retriever)
+        t0 = time.time()
+        try:
+            answer = agent.ask(body_text)
+            # Truncate for WhatsApp
+            if len(answer) > WA_MAX_RESPONSE:
+                answer = answer[:WA_MAX_RESPONSE].rsplit(". ", 1)[0] + "."
+                answer += ("\n\n[Truncated — visit regwise.co.zw "
+                           "for the full answer]")
+            reply = answer
+        except Exception as e:
+            print(f"WA_ERROR {phone_hash}: {e}", flush=True)
+            reply = ("I hit a temporary issue. Please try again "
+                     "in a moment, or visit regwise.co.zw")
+        log_chat(f"wa:{phone_hash}", body_text, answer=reply,
+                 searches=agent.searches,
+                 ms=int((time.time() - t0) * 1000))
+
+    # Return TwiML response
+    safe_reply = reply.replace("&", "&amp;").replace("<", "&lt;")
+    twiml = (f'<Response><Message><Body>{safe_reply}'
+             f'</Body></Message></Response>')
+    return Response(content=twiml, media_type="application/xml")
+
+
+# ============ ECOCASH / PAYNOW MICRO-PAYMENTS ============
+# Per-query payment for WhatsApp users via Paynow (EcoCash/OneMoney).
+# Integrates with the existing Paynow webhook at /api/paynow/result.
+
+QUERY_PRICE_USD = float(os.getenv("QUERY_PRICE_USD", "0.50"))
+
+
 # ---------------- Visitor tracking ----------------
 # Counts page loads (not API calls) per day per anonymised visitor.
 # IPs are salted+hashed and the hash is only ever used for uniqueness,

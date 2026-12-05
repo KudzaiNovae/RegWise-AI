@@ -14,6 +14,8 @@ import server  # noqa: E402
 class _Req:
     def __init__(self, message, lang="en"):
         self.message, self.lang = message, lang
+        self.profile = None
+        self.session_id = None
 
 
 @pytest.fixture

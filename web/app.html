@@ -1620,13 +1620,62 @@ function runCheck() {
     document.getElementById('ck-err').textContent = 'Describe the business first.';
     return;
   }
-  saveProfile({ sector, staff: v('ck-staff'), turnover: v('ck-turnover'), data: v('ck-data') });
+  const p = { sector, staff: v('ck-staff'), turnover: v('ck-turnover'), data: v('ck-data') };
+  saveProfile(p);
   closeModal(); setMode('ask'); newChat();
   ask('Check my business: ' + profileLine() + '. List the licences, '
     + 'registrations, filings, tax, employment and data-protection duties '
     + 'that apply to this business, grouped by regulator. For each give '
     + 'the section that imposes it, and any deadline or penalty the text '
     + 'sets. Say which items you could not confirm from the sources.');
+  fetchScore(p);
+}
+
+async function fetchScore(p) {
+  try {
+    const r = await fetch('/api/score', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(p)
+    });
+    if (!r.ok) return;
+    const d = await r.json();
+    showScoreCard(d);
+  } catch {}
+}
+
+function showScoreCard(d) {
+  const score = d.score ?? 50;
+  const rating = d.rating || 'Unknown';
+  const summary = d.summary || '';
+  const cats = d.categories || [];
+  const urgent = d.urgent || [];
+  const color = score >= 80 ? '#10b981' : score >= 60 ? '#f59e0b' : score >= 40 ? '#f97316' : '#ef4444';
+  const deg = (score / 100) * 360;
+
+  let catHTML = cats.slice(0, 6).map(c => {
+    const cc = c.score >= 80 ? '#10b981' : c.score >= 60 ? '#f59e0b' : c.score >= 40 ? '#f97316' : '#ef4444';
+    return `<div class="sc-cat"><div class="sc-cat-bar" style="width:${c.score}%;background:${cc}"></div><span class="sc-cat-name">${esc(c.name)}</span><span class="sc-cat-val">${c.score}</span></div>`;
+  }).join('');
+
+  let urgentHTML = urgent.slice(0, 3).map((u, i) =>
+    `<div class="sc-urgent-item"><span class="sc-urgent-n">${i+1}</span>${esc(u)}</div>`
+  ).join('');
+
+  const card = document.createElement('div');
+  card.className = 'score-card';
+  card.innerHTML = `
+    <div class="sc-header">
+      <div class="sc-ring" style="background:conic-gradient(${color} ${deg}deg, var(--border) ${deg}deg)">
+        <div class="sc-ring-inner"><span class="sc-score">${score}</span><span class="sc-of">/100</span></div>
+      </div>
+      <div class="sc-meta"><div class="sc-rating" style="color:${color}">${esc(rating)}</div><div class="sc-summary">${esc(summary)}</div></div>
+    </div>
+    ${catHTML ? `<div class="sc-cats"><div class="sc-cats-title">By category</div>${catHTML}</div>` : ''}
+    ${urgentHTML ? `<div class="sc-urgent"><div class="sc-urgent-title">Urgent actions</div>${urgentHTML}</div>` : ''}
+    ${d.estimated_annual_cost ? `<div class="sc-cost">Est. annual compliance cost: <b>${esc(d.estimated_annual_cost)}</b></div>` : ''}
+  `;
+  const thread = document.getElementById('thread');
+  if (thread) thread.insertBefore(card, thread.querySelector('.msg-wrap') || thread.firstChild);
 }
 
 /* The people this serves often do not know which law to ask about, so
