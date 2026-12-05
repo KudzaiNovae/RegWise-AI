@@ -1,7 +1,16 @@
-# zim-law-agent
+# RegWise AI
 
-RAG agent that answers questions about the Constitution of Zimbabwe, Acts,
-statutory instruments, and policies — with citations.
+Compliance assistant for Zimbabwean businesses — powered by retrieval-augmented generation over the Constitution, Acts, statutory instruments, and Government Gazette notices.
+
+## What it does
+
+| Pillar | Description |
+|--------|-------------|
+| **Ask** | Natural-language Q&A with cited legislation |
+| **Watch** | Monitor regulatory changes relevant to your sector |
+| **Check** | Compliance checklist against your business profile |
+| **Review** | Upload a contract or policy document for risk analysis |
+| **Draft** | Generate compliance documents, clauses, and memos |
 
 ## Architecture
 
@@ -15,45 +24,75 @@ data/processed/chunks.jsonl
    ▼
 index/retriever.py           hybrid search: vector + BM25, RRF fusion
    ▼
-agent.py                     Claude tool-use loop (search_legislation)
-cli.py                       chat interface
+agent.py                     LLM tool-use loop (multi-provider)
+server.py                    FastAPI + SSE streaming
+web/                         single-page frontend
 ```
 
-## Setup
+## Providers
+
+RegWise chains across multiple LLM providers with automatic fallback:
+
+- **CAIMEx** (default) — Zimbabwe-hosted gateway, `caimex/auto`
+- **OpenAI** — GPT-4o-mini
+- **Anthropic** — Claude
+- **Gemini** — gemini-3.6-flash
+
+Set your preferred provider with `PROVIDER=` in `.env`. The agent falls back to the next available provider on failure.
+
+## Quick start
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env        # add your OPENAI_API_KEY or another provider key
+cp .env.example .env   # add your API key(s)
 ```
 
-## Run
+### Build the index
 
 ```bash
-python -m ingest.download    # fetch Constitution from ZimLII
-python -m ingest.run         # extract + chunk -> chunks.jsonl
-python -m index.build_index  # build vector index
-python cli.py "What does the Constitution say about freedom of expression?"
+python -m ingest.download
+python -m ingest.run
+python -m index.build_index
 ```
 
-## Adding more documents
+### Run the server
 
-1. Drop PDFs/HTML into `data/raw/` (sources: zimlii.org, veritaszim.net,
-   Government Gazette). Name files so type is inferred (`labour_act.pdf`,
-   `si_127_2021.pdf`) or add exact titles to `MANIFEST` in `ingest/run.py`.
-2. Scanned PDFs need OCR first: `ocrmypdf in.pdf out.pdf`
-3. Re-run `python -m ingest.run && python -m index.build_index`
+```bash
+python server.py
+```
 
-## Roadmap ideas
+Open `http://localhost:8000` in your browser.
 
-- **Versioning**: track in-force status; amendments/repeals of SIs are
-  frequent — an answer citing a repealed SI is a bug.
-- **Freshness**: scheduled scraper for new Gazette SIs (Veritas publishes
-  them promptly).
-- **Better embeddings**: swap Chroma's default MiniLM for a hosted model
-  (e.g. Voyage) if recall is weak.
-- **Eval set**: build 30–50 Q/A pairs with known citations; measure
-  retrieval hit-rate before tweaking anything.
-- **API**: wrap `LawAgent` in FastAPI for a web frontend.
+### CLI
 
-**Disclaimer**: outputs are legal information, not legal advice.
+```bash
+python cli.py "What does the Labour Act say about notice periods?"
+```
+
+## Adding documents
+
+1. Drop PDFs/HTML into `data/raw/` (sources: zimlii.org, veritaszim.net, Government Gazette).
+2. Scanned PDFs: `ocrmypdf in.pdf out.pdf` (or the built-in CAIMEx OCR fallback handles them on upload).
+3. Re-run: `python -m ingest.run && python -m index.build_index`
+
+## Deployment
+
+See [DEPLOY.md](DEPLOY.md) for Docker and Azure Container Apps deployment.
+
+```bash
+docker build -t regwise .
+docker run -p 8000:8000 --env-file .env regwise
+```
+
+## Tests
+
+```bash
+python -m pytest -q
+```
+
+## License
+
+MIT
+
+**Disclaimer**: RegWise AI provides legal information, not legal advice. Always consult a qualified legal professional for specific compliance decisions.
