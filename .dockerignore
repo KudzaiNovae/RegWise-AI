@@ -11,6 +11,7 @@ tests
 # runtime data must not be baked into the image
 data/chat_log.jsonl
 data/feedback.jsonl
+data/regwise.db
 data/onegov.db
 data/processed/graph_cache
 data/quarantine

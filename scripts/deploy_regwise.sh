@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Build RegWise AI locally and deploy it as a SEPARATE Azure Container App
-# ("regwise") next to the existing "onegov" app, in the same resource group
-# and Container Apps environment. Production onegov is not touched.
+# Build RegWise AI locally and deploy it as an Azure Container App.
+# Set RG/ACR/APP to your own Azure names; SOURCE_APP names an existing
+# Container App whose environment is reused when APP does not exist yet
+# (leave it empty to create a new environment).
 #
 # Run from the repo root on the machine that has the built index
 # (data/chroma, data/processed/chunks.jsonl) and vendor/ models — they are
@@ -14,10 +15,10 @@
 # MIN_REPLICAS (default 1 so judges never hit a cold start; set 0 after).
 set -euo pipefail
 
-RG=${RG:-onegov-rg}
-ACR=${ACR:-onegovacr}
+RG=${RG:-regwise-rg}
+ACR=${ACR:-regwiseacr}
 APP=${APP:-regwise}
-SOURCE_APP=${SOURCE_APP:-onegov}       # existing app whose environment we reuse
+SOURCE_APP=${SOURCE_APP:-}             # existing app whose environment we reuse
 MIN_REPLICAS=${MIN_REPLICAS:-1}
 IMAGE="$ACR.azurecr.io/$APP:$(date +%Y%m%d%H%M)"
 
@@ -48,9 +49,15 @@ if az containerapp show -n "$APP" -g "$RG" >/dev/null 2>&1; then
   az containerapp update -n "$APP" -g "$RG" --image "$IMAGE" \
     --set-env-vars $ENVV --min-replicas "$MIN_REPLICAS" >/dev/null
 else
-  echo "==> Creating $APP in the environment of $SOURCE_APP"
-  ENV_ID=$(az containerapp show -n "$SOURCE_APP" -g "$RG" \
-             --query properties.managedEnvironmentId -o tsv)
+  if [ -n "$SOURCE_APP" ]; then
+    echo "==> Creating $APP in the environment of $SOURCE_APP"
+    ENV_ID=$(az containerapp show -n "$SOURCE_APP" -g "$RG" \
+               --query properties.managedEnvironmentId -o tsv)
+  else
+    echo "==> Creating $APP and a new environment $APP-env"
+    az containerapp env create -n "$APP-env" -g "$RG" --location "${LOCATION:-southafricanorth}" >/dev/null
+    ENV_ID="$APP-env"
+  fi
   # shellcheck disable=SC2086
   az containerapp create -n "$APP" -g "$RG" --environment "$ENV_ID" \
     --image "$IMAGE" --registry-server "$ACR.azurecr.io" \

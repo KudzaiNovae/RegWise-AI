@@ -7,6 +7,7 @@ __pycache__/
 *.pyc
 
 # runtime data (users, payments, logs) and backups
+data/regwise.db
 data/onegov.db
 data/chat_log.jsonl
 data/feedback.jsonl

@@ -54,7 +54,11 @@ MAX_HISTORY = 30                        # messages kept per session
 # DATA_DIR can point at a mounted Azure Files volume so the DB (and logs)
 # survive redeploys: az containerapp update ... --set-env-vars DATA_DIR=/data
 DATA_DIR = Path(os.getenv("DATA_DIR", str(Path(__file__).parent / "data")))
-DB_PATH = DATA_DIR / "onegov.db"
+DB_PATH = DATA_DIR / "regwise.db"
+# Installs created under the previous product name keep their data.
+_LEGACY_DB = DATA_DIR / "onegov.db"
+if _LEGACY_DB.exists() and not DB_PATH.exists():
+    _LEGACY_DB.rename(DB_PATH)
 
 
 def _db() -> sqlite3.Connection:
@@ -521,7 +525,7 @@ SMTP_HOST = os.getenv("SMTP_HOST", "")
 SMTP_PORT = int(os.getenv("SMTP_PORT", "587"))
 SMTP_USER = os.getenv("SMTP_USER", "")
 SMTP_PASS = os.getenv("SMTP_PASS", "")
-SMTP_FROM = os.getenv("SMTP_FROM", SMTP_USER or "noreply@onegovai.app")
+SMTP_FROM = os.getenv("SMTP_FROM", SMTP_USER or "noreply@regwise.co.zw")
 RESET_TTL_S = 3600                      # links valid for 1 hour
 
 
@@ -639,7 +643,7 @@ PAYNOW_KEY = os.getenv("PAYNOW_KEY", "")
 PAYNOW_TEST_EMAIL = os.getenv("PAYNOW_TEST_EMAIL", "")
 PAYNOW_URL = "https://www.paynow.co.zw/interface/initiatetransaction"
 PAID_DAYS = int(os.getenv("PAID_DAYS", "30"))
-BASE_URL = os.getenv("BASE_URL", "https://onegovai.app").rstrip("/")
+BASE_URL = os.getenv("BASE_URL", "http://localhost:8000").rstrip("/")
 
 # Two paid tiers, both PAID_DAYS-day passes:
 #   plus — unlimited questions
@@ -1022,7 +1026,7 @@ def export_answer(aid: str, request: Request, fmt: str = "pdf"):
              "wordprocessingml.document")
     return Response(data, media_type=media, headers={
         "Content-Disposition":
-            f'attachment; filename="onegov-answer-{aid}.{fmt}"'})
+            f'attachment; filename="regwise-answer-{aid}.{fmt}"'})
 
 
 class WatchRequest(BaseModel):
@@ -1597,7 +1601,7 @@ def bulk_download(doc_type: str, year: int, request: Request):
     data = buf.getvalue()
     if not data:
         raise HTTPException(404, "Source files not available")
-    fname = f"onegov-{doc_type}-{year}.zip"
+    fname = f"regwise-{doc_type}-{year}.zip"
     return Response(data, media_type="application/zip",
                     headers={"Content-Disposition":
                              f'attachment; filename="{fname}"'})
@@ -2697,14 +2701,14 @@ BACKUP_KEEP = 14
 def _snapshot_db() -> Path:
     """Consistent SQLite snapshot (safe against concurrent writes)."""
     BACKUP_DIR.mkdir(parents=True, exist_ok=True)
-    out = BACKUP_DIR / f"onegov-{datetime.date.today().isoformat()}.db"
+    out = BACKUP_DIR / f"regwise-{datetime.date.today().isoformat()}.db"
     src = sqlite3.connect(DB_PATH)
     dst = sqlite3.connect(out)
     with dst:
         src.backup(dst)
     src.close()
     dst.close()
-    old = sorted(BACKUP_DIR.glob("onegov-*.db"))[:-BACKUP_KEEP]
+    old = sorted(BACKUP_DIR.glob("regwise-*.db"))[:-BACKUP_KEEP]
     for p in old:
         p.unlink(missing_ok=True)
     return out
@@ -2713,7 +2717,7 @@ def _snapshot_db() -> Path:
 def _backup_loop() -> None:
     while True:
         try:
-            out = BACKUP_DIR / (f"onegov-{datetime.date.today().isoformat()}"
+            out = BACKUP_DIR / (f"regwise-{datetime.date.today().isoformat()}"
                                 ".db")
             if not out.exists():
                 _snapshot_db()
@@ -3047,7 +3051,7 @@ def scraper_creds_set(body: ScraperCreds):
 # Counts page loads (not API calls) per day per anonymised visitor.
 # IPs are salted+hashed and the hash is only ever used for uniqueness,
 # so no raw addresses are stored.
-_VISIT_SALT = os.getenv("VISIT_SALT", "onegov-visits")
+_VISIT_SALT = os.getenv("VISIT_SALT", "regwise-visits")
 _PAGE_RE = re.compile(r"^(/|/[^/]+\.html|/s/[A-Za-z0-9_-]+)$")
 
 

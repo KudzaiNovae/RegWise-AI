@@ -460,7 +460,7 @@ async function go() {
     document.getElementById('err').textContent = e.message;
     return;
   }
-  localStorage.setItem('onegov_admin', TOKEN);
+  localStorage.setItem('rw_admin', TOKEN);
   document.getElementById('login').style.display = 'none';
   document.getElementById('shell').classList.add('on');
 }
@@ -661,7 +661,7 @@ function downloadBackup() {
 }
 
 function signOut() {
-  localStorage.removeItem('onegov_admin');
+  localStorage.removeItem('rw_admin');
   location.reload();
 }
 
@@ -706,7 +706,7 @@ async function saveCreds() {
   }
 }
 
-const saved = localStorage.getItem('onegov_admin');
+const saved = localStorage.getItem('rw_admin');
 if (saved) { document.getElementById('token').value = saved; go(); }
 </script>
 </body>

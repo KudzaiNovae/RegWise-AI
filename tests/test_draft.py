@@ -15,7 +15,7 @@ os.environ.setdefault("ANON_IP_DAILY", "1000")
 os.environ.setdefault("SIGNUP_IP_DAILY", "1000")
 os.environ.setdefault("FREE_QUESTIONS", "1000")
 os.environ.setdefault("DAILY_FREE", "1000")
-os.environ.setdefault("DATA_DIR", tempfile.mkdtemp(prefix="onegov-test-"))
+os.environ.setdefault("DATA_DIR", tempfile.mkdtemp(prefix="regwise-test-"))
 os.environ["PAYNOW_ID"] = ""
 os.environ["PAYNOW_KEY"] = ""
 os.environ["SMTP_HOST"] = ""

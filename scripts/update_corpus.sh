@@ -9,10 +9,10 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 PY=.venv/bin/python
-ACR=onegovacr
-IMAGE=$ACR.azurecr.io/onegov:latest
-APP=onegov            # container app name
-RG=onegov-rg          # resource group — adjust if yours differs
+ACR=${ACR:-regwiseacr}
+IMAGE=$ACR.azurecr.io/regwise:latest
+APP=${APP:-regwise}   # container app name
+RG=${RG:-regwise-rg}  # resource group — adjust if yours differs
 
 echo "== $(date -Is) dedupe raw =="
 # A fresh scrape re-downloads instruments already held under another

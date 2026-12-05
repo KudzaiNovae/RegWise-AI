@@ -13,8 +13,8 @@ os.environ.setdefault("ADMIN_TOKEN", "test-token")
 os.environ.setdefault("RATE_LIMIT", "30")
 os.environ.setdefault("ANON_IP_DAILY", "1000")
 os.environ.setdefault("SIGNUP_IP_DAILY", "1000")
-# fresh DB per run: never touch the real data/onegov.db
-os.environ.setdefault("DATA_DIR", tempfile.mkdtemp(prefix="onegov-test-"))
+# fresh DB per run: never touch the real data/regwise.db
+os.environ.setdefault("DATA_DIR", tempfile.mkdtemp(prefix="regwise-test-"))
 # Force the "not configured" paths even when .env has live keys.
 os.environ["PAYNOW_ID"] = ""
 os.environ["PAYNOW_KEY"] = ""

@@ -57,6 +57,8 @@ COPY web/ web/
 RUN python -c "import server"
 
 ENV PROVIDER=caimex
+# Unbuffered stdout so container logs carry real timestamps.
+ENV PYTHONUNBUFFERED=1
 EXPOSE 8000
 
 # Single worker only: sessions and the retriever live in process memory.

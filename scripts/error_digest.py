@@ -5,7 +5,7 @@ Prints chats/errors/latency/feedback for the last 24h and exits 1 if the
 error rate is above ERR_THRESHOLD, so cron can email you only on bad days:
 
     0 7 * * * cd /path/to/law-agent && python scripts/error_digest.py \
-        || echo "OneGov errors" | mail -s "OneGov alert" you@example.com
+        || echo "RegWise errors" | mail -s "RegWise alert" you@example.com
 """
 import datetime
 import json
@@ -41,7 +41,7 @@ def main() -> int:
     errors = [c for c in chats if c.get("error")]
     ok = [c for c in chats if not c.get("error")]
 
-    print(f"OneGov digest — last {HOURS}h")
+    print(f"RegWise digest — last {HOURS}h")
     print(f"  chats:    {len(chats)}")
     print(f"  errors:   {len(errors)}")
     if ok:

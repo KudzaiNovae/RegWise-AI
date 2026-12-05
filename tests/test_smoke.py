@@ -8,8 +8,8 @@ import tempfile
 os.environ.setdefault("ADMIN_TOKEN", "test-token")
 os.environ.setdefault("ANON_IP_DAILY", "1000")
 os.environ.setdefault("SIGNUP_IP_DAILY", "1000")
-# fresh DB per run: never touch the real data/onegov.db
-os.environ.setdefault("DATA_DIR", tempfile.mkdtemp(prefix="onegov-test-"))
+# fresh DB per run: never touch the real data/regwise.db
+os.environ.setdefault("DATA_DIR", tempfile.mkdtemp(prefix="regwise-test-"))
 
 from fastapi.testclient import TestClient          # noqa: E402
 

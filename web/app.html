@@ -469,20 +469,6 @@
     padding: 9px 16px 2px; max-width: 740px; margin: 0 auto;
   }
 
-  /* Maintenance banner */
-  #maint-banner {
-    display: none; align-items: center; justify-content: center; gap: 10px;
-    background: #b45309; color: #fff; font-size: 13px; font-weight: 500;
-    padding: 8px 14px; text-align: center;
-    padding-top: max(8px, env(safe-area-inset-top));
-  }
-  #maint-banner.show { display: flex; }
-  #maint-banner button {
-    background: rgba(255,255,255,.18); color: #fff; border: none;
-    border-radius: 7px; padding: 2px 9px; font-size: 12px; cursor: pointer;
-    flex-shrink: 0;
-  }
-
   /* Questions-left pill above composer */
   .qleft {
     max-width: 740px; margin: 0 auto 6px; text-align: center;
@@ -1191,11 +1177,6 @@
   <div id="overlay" onclick="closeSidebar()"></div>
 
   <div id="content">
-    <div id="maint-banner">
-      <span>&#128295; Scheduled maintenance today, 24 July. You may
-        experience some slowdowns. Thanks for your patience.</span>
-      <button onclick="dismissMaint()">Dismiss</button>
-    </div>
     <div id="topbar">
       <button class="icon-btn" onclick="toggleSidebar()" title="Toggle sidebar" aria-label="Toggle sidebar">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -1313,6 +1294,19 @@
 
 </div>
 
+<script>
+/* Settings saved under the previous product name carry over once. */
+(function () {
+  try {
+    const map = { onegov_caselaw: 'rw_caselaw', onegov_lang: 'rw_lang',
+                  'onegov-firm': 'rw-firm', onegov_wp_w: 'rw_wp_w' };
+    for (const [o, n] of Object.entries(map)) {
+      const v = localStorage.getItem(o);
+      if (v !== null) { if (localStorage.getItem(n) === null) localStorage.setItem(n, v); localStorage.removeItem(o); }
+    }
+  } catch (e) {}
+})();
+</script>
 <script>
 /* ---------------- State ---------------- */
 const LS_CHATS = 'zimlaw_chats_v1';
@@ -1494,13 +1488,13 @@ function linkifyCases(html) {
 }
 
 /* ---------- Case-law mode: bias the agent towards judgments ---------- */
-let caselawMode = localStorage.getItem('onegov_caselaw') === '1';
+let caselawMode = localStorage.getItem('rw_caselaw') === '1';
 const CL_PREFIX = '[Case-law focus: in addition to legislation, search ' +
   'court judgments (doc_type="judgment"), discuss how the courts have ' +
   'interpreted the provisions, and cite cases by neutral citation.]\n';
 function toggleCaselaw() {
   caselawMode = !caselawMode;
-  localStorage.setItem('onegov_caselaw', caselawMode ? '1' : '0');
+  localStorage.setItem('rw_caselaw', caselawMode ? '1' : '0');
   paintCaselaw();
 }
 function paintCaselaw() {
@@ -2060,7 +2054,7 @@ function exportChatMd() {
   const blob = new Blob([mdText], { type: 'text/markdown' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = (current.title || 'onegov-chat')
+  a.download = (current.title || 'regwise-chat')
     .toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 50) + '.md';
   a.click();
   URL.revokeObjectURL(a.href);
@@ -2198,7 +2192,7 @@ async function ask(text, isRegen) {
       body: JSON.stringify({ message: caselawMode ? CL_PREFIX + msg : msg,
                              session_id: chat.session_id,
                              profile: profileLine() || undefined,
-                             lang: localStorage.getItem('onegov_lang') || 'en' }),
+                             lang: localStorage.getItem('rw_lang') || 'en' }),
       signal: aborter.signal,
     });
     if (!resp.ok) {
@@ -2422,7 +2416,7 @@ function pickDraftType(k) {
 
 /* Step 2: the brief. */
 function draftStep2() {
-  const firm = localStorage.getItem('onegov-firm') || '';
+  const firm = localStorage.getItem('rw-firm') || '';
   modalBox.innerHTML = `<h3>${esc(DRAFT_LABELS[draftType] || 'Draft')}
     <button class="x" onclick="closeModal()">&times;</button></h3>
     <div class="auth-body">
@@ -2532,7 +2526,7 @@ function submitDraft() {
     document.getElementById('draft-facts').focus();
     return;
   }
-  try { localStorage.setItem('onegov-firm', firm); } catch (e) {}
+  try { localStorage.setItem('rw-firm', firm); } catch (e) {}
   if (firm) facts += '\n\nOur firm details (use on the letterhead and ' +
                      'signature blocks): ' + firm;
   closeModal();
@@ -2667,7 +2661,7 @@ let dwsTplOpen = false;
 
 function renderDraftWS() {
   const ws = document.getElementById('draft-ws');
-  const firm = localStorage.getItem('onegov-firm') || '';
+  const firm = localStorage.getItem('rw-firm') || '';
   const paid = authState.plan === 'plus' || authState.plan === 'pro';
   ws.innerHTML = `
     <div class="dws-brief">
@@ -2834,7 +2828,7 @@ function dwsGenerate() {
     document.getElementById('dws-facts').focus(); return;
   }
   err.textContent = '';
-  try { localStorage.setItem('onegov-firm', firm); } catch (e) {}
+  try { localStorage.setItem('rw-firm', firm); } catch (e) {}
   dwsRun(facts + (firm ? '\n\nOur firm details (use on the letterhead and '
                          + 'signature blocks): ' + firm : ''));
 }
@@ -3610,7 +3604,7 @@ async function exportMsg(aid, fmt, btn) {
     const blob = await r.blob();
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `onegov-answer-${aid}.${fmt}`;
+    a.download = `regwise-answer-${aid}.${fmt}`;
     a.click();
     URL.revokeObjectURL(a.href);
     flash('Saved \u2713');
@@ -3697,7 +3691,7 @@ function closeWorkpane() {
 }
 function openWorkpane() {
   workpane.classList.add('open');
-  const w = +localStorage.getItem('onegov_wp_w');
+  const w = +localStorage.getItem('rw_wp_w');
   if (w && window.innerWidth >= 900)
     workpane.style.width =
       Math.min(Math.max(340, w), window.innerWidth - 420) + 'px';
@@ -4080,7 +4074,7 @@ async function bulkZip(type, year) {
     const blob = await r.blob();
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `onegov-${type}-${year}.zip`;
+    a.download = `regwise-${type}-${year}.zip`;
     a.click();
     URL.revokeObjectURL(a.href);
   } catch { toast('Download failed.'); }
@@ -4831,7 +4825,7 @@ const I18N = {
         welcome: 'Ufuna ukwazini?',
         browseDocs: 'Bona amadokhumenti', signIn: 'Ngena' },
 };
-function uiLang() { return localStorage.getItem('onegov_lang') || 'en'; }
+function uiLang() { return localStorage.getItem('rw_lang') || 'en'; }
 function t(k) { return (I18N[uiLang()] || I18N.en)[k] || I18N.en[k]; }
 function applyLang() {
   const nc = document.querySelector('.new-chat-btn');
@@ -4847,7 +4841,7 @@ function applyLang() {
     authBtn.textContent = t('signIn');
   if (!current || !current.messages.length) renderThread();
 }
-function setLang(v) { localStorage.setItem('onegov_lang', v); applyLang(); }
+function setLang(v) { localStorage.setItem('rw_lang', v); applyLang(); }
 
 /* Drag the panel edge to resize the workspace */
 document.getElementById('wp-resize').addEventListener('mousedown', e => {
@@ -4863,23 +4857,13 @@ document.getElementById('wp-resize').addEventListener('mousedown', e => {
     workpane.style.transition = '';
     document.body.style.userSelect = '';
     const w = parseInt(workpane.style.width);
-    if (w) localStorage.setItem('onegov_wp_w', w);
+    if (w) localStorage.setItem('rw_wp_w', w);
     document.removeEventListener('mousemove', move);
     document.removeEventListener('mouseup', up);
   };
   document.addEventListener('mousemove', move);
   document.addEventListener('mouseup', up);
 });
-
-/* ---------------- Maintenance banner (shown through 24 July 2026) --- */
-const MAINT_KEY = 'onegov_maint_20260724';
-if (Date.now() < Date.parse('2026-07-25T00:00:00+02:00') &&
-    !localStorage.getItem(MAINT_KEY))
-  document.getElementById('maint-banner').classList.add('show');
-function dismissMaint() {
-  localStorage.setItem(MAINT_KEY, '1');
-  document.getElementById('maint-banner').classList.remove('show');
-}
 
 /* ---------------- Offline banner ---------------- */
 const netBanner = document.getElementById('net-banner');
@@ -4900,7 +4884,7 @@ renderChatList();
 renderThread();
 input.focus();
 const langSel = document.getElementById('lang-sel');
-if (langSel) langSel.value = localStorage.getItem('onegov_lang') || 'en';
+if (langSel) langSel.value = localStorage.getItem('rw_lang') || 'en';
 applyLang();
 if ('serviceWorker' in navigator)
   navigator.serviceWorker.register('/sw.js').catch(() => {});

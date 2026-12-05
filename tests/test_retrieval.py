@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 
 os.environ.setdefault("ADMIN_TOKEN", "test-token")
-os.environ.setdefault("DATA_DIR", tempfile.mkdtemp(prefix="onegov-test-"))
+os.environ.setdefault("DATA_DIR", tempfile.mkdtemp(prefix="regwise-test-"))
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 

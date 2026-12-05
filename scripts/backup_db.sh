@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Backup the OneGov SQLite DB (sessions, shared answers, cache).
+# Backup the RegWise SQLite DB (sessions, shared answers, cache).
 #
 # The DB lives inside the container and is lost on every redeploy unless
 # DATA_DIR points at a mounted Azure Files volume. Until then, run this
@@ -11,10 +11,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-DB="${DATA_DIR:-data}/onegov.db"
+DB="${DATA_DIR:-data}/regwise.db"
 OUT_DIR="backups"
 STAMP=$(date +%Y%m%d-%H%M%S)
-OUT="$OUT_DIR/onegov-$STAMP.db"
+OUT="$OUT_DIR/regwise-$STAMP.db"
 
 [ -f "$DB" ] || { echo "No DB at $DB — nothing to back up"; exit 0; }
 mkdir -p "$OUT_DIR"
@@ -25,12 +25,12 @@ gzip -f "$OUT"
 echo "Backed up to $OUT.gz"
 
 # Keep the newest 14 local backups
-ls -t "$OUT_DIR"/onegov-*.db.gz 2>/dev/null | tail -n +15 | xargs -r rm --
+ls -t "$OUT_DIR"/regwise-*.db.gz 2>/dev/null | tail -n +15 | xargs -r rm --
 
 # Optional: push to Azure blob storage
 if [ -n "${AZ_STORAGE_ACCOUNT:-}" ]; then
   az storage blob upload --account-name "$AZ_STORAGE_ACCOUNT" \
     --container-name "${AZ_CONTAINER:-backups}" \
-    --file "$OUT.gz" --name "onegov-$STAMP.db.gz" --auth-mode login
-  echo "Uploaded to Azure blob ${AZ_CONTAINER:-backups}/onegov-$STAMP.db.gz"
+    --file "$OUT.gz" --name "regwise-$STAMP.db.gz" --auth-mode login
+  echo "Uploaded to Azure blob ${AZ_CONTAINER:-backups}/regwise-$STAMP.db.gz"
 fi

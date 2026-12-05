@@ -6,10 +6,10 @@ on:
   workflow_dispatch:
 
 env:
-  ACR: onegovacr
-  IMAGE: onegovacr.azurecr.io/onegov:latest
-  APP: onegov
-  RG: onegov-rg          # adjust if your resource group differs
+  ACR: regwiseacr
+  IMAGE: regwiseacr.azurecr.io/regwise:latest
+  APP: regwise
+  RG: regwise-rg          # adjust if your resource group differs
 
 jobs:
   deploy:
@@ -19,7 +19,7 @@ jobs:
 
       # Secrets to add in GitHub → Settings → Secrets and variables:
       #   AZURE_CREDENTIALS  — output of:
-      #     az ad sp create-for-rbac --name onegov-ci --role contributor \
+      #     az ad sp create-for-rbac --name regwise-ci --role contributor \
       #       --scopes /subscriptions/<SUB_ID>/resourceGroups/<RG> --sdk-auth
       - uses: azure/login@v2
         with:
