@@ -1,3 +1,15 @@
+---
+title: RegWise AI
+emoji: ⚖️
+colorFrom: indigo
+colorTo: blue
+sdk: docker
+app_port: 8000
+pinned: true
+license: mit
+short_description: Compliance assistant for Zimbabwean businesses
+---
+
 # RegWise AI
 
 Compliance assistant for Zimbabwean businesses — powered by retrieval-augmented generation over the Constitution, Acts, statutory instruments, and Government Gazette notices.
