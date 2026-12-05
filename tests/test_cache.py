@@ -12,9 +12,8 @@ import server  # noqa: E402
 
 
 class _Req:
-    def __init__(self, message, lang="en"):
-        self.message, self.lang = message, lang
-        self.profile = None
+    def __init__(self, message, lang="en", profile=None):
+        self.message, self.lang, self.profile = message, lang, profile
         self.session_id = None
 
 
