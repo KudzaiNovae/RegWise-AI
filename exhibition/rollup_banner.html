@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  @page { size: 850mm 2000mm; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 850mm; height: 2000mm; }
+  body {
+    font-family: Inter, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: linear-gradient(160deg, #1e1b4b 0%, #312e81 45%, #4f46e5 100%);
+    color: #fff; display: flex; flex-direction: column;
+    padding: 70mm 60mm 60mm;
+  }
+  .mark { width: 110mm; height: 110mm; display: block; }
+  .brandrow { display: flex; align-items: center; gap: 22mm; }
+  .brand { font-size: 72mm; font-weight: 800; letter-spacing: -1mm; }
+  .tag {
+    margin-top: 48mm; font-size: 44mm; font-weight: 700; line-height: 1.25;
+  }
+  .tag .hl { color: #c4b5fd; }
+  .sub { margin-top: 26mm; font-size: 24mm; line-height: 1.5; color: #e0e7ff;
+    font-weight: 400; }
+  .stats { margin-top: 55mm; display: flex; flex-direction: column; gap: 20mm; }
+  .stat {
+    background: rgba(255,255,255,.08); border: 0.8mm solid rgba(255,255,255,.18);
+    border-radius: 15mm; padding: 22mm 26mm;
+    display: flex; align-items: baseline; gap: 12mm;
+  }
+  .stat b { font-size: 40mm; font-weight: 800; color: #c4b5fd; white-space: nowrap; }
+  .stat span { font-size: 20mm; line-height: 1.35; color: #eef2ff; }
+  .how { margin-top: 55mm; }
+  .how h2 { font-size: 26mm; text-transform: uppercase; letter-spacing: 4mm;
+    color: #a5b4fc; margin-bottom: 20mm; font-weight: 700; }
+  .step { display: flex; gap: 16mm; align-items: flex-start; margin-bottom: 18mm; }
+  .num { min-width: 27mm; height: 27mm; border-radius: 50%;
+    background: #8b5cf6; display: flex; align-items: center; justify-content: center;
+    font-size: 15mm; font-weight: 800; }
+  .step p { font-size: 20mm; line-height: 1.4; color: #eef2ff; padding-top: 1.5mm; }
+  .badge {
+    margin-top: 55mm; background: #fff; color: #1e1b4b;
+    border-radius: 17mm; padding: 30mm 30mm; text-align: center;
+  }
+  .badge .b1 { font-size: 22mm; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 1.5mm; color: #4f46e5; }
+  .badge .b2 { font-size: 27mm; font-weight: 800; margin-top: 8mm; line-height: 1.3; }
+  .badge .b3 { font-size: 16mm; margin-top: 8mm; color: #52525b; }
+  .spacer { flex: 1; }
+  .foot { display: flex; align-items: center; gap: 26mm; }
+  .qr { width: 130mm; height: 130mm; background: #fff; border-radius: 10mm;
+    padding: 6mm; }
+  .qr img { width: 100%; height: 100%; }
+  .foot .url { font-size: 40mm; font-weight: 800; }
+  .foot .co { font-size: 17mm; color: #c7d2fe; margin-top: 8mm; line-height: 1.5; }
+</style>
+</head>
+<body>
+  <div class="brandrow">
+    <img class="mark" src="onegov_icon.png" alt="OneGov AI">
+    <div class="brand">OneGov AI</div>
+  </div>
+
+  <div class="tag">Zimbabwean law,<br>answered in <span class="hl">plain
+  language</span>,<br>with the exact section cited.</div>
+
+  <div class="sub">An AI legal research assistant trained on Zimbabwe&rsquo;s
+  Constitution, Acts, Statutory Instruments and case law. Every answer is
+  grounded in the gazetted text, and every citation is verified before
+  you see it.</div>
+
+  <div class="stats">
+    <div class="stat"><b>7,000+</b><span>Acts and Statutory Instruments,
+      searchable in seconds</span></div>
+    <div class="stat"><b>5,000+</b><span>superior-court judgments for
+      case-law research</span></div>
+    <div class="stat"><b>100%</b><span>of section citations checked against
+      the source text before the answer is shown</span></div>
+  </div>
+
+  <div class="how">
+    <h2>How it works</h2>
+    <div class="step"><div class="num">1</div><p>Ask any legal question in
+      English, Shona or Ndebele. No legal training needed.</p></div>
+    <div class="step"><div class="num">2</div><p>OneGov AI retrieves the
+      relevant provisions and judgments from the official texts.</p></div>
+    <div class="step"><div class="num">3</div><p>You get a clear answer with
+      section-level citations and links to the original gazetted
+      documents.</p></div>
+  </div>
+
+  <div class="badge">
+    <div class="b1">Live in production</div>
+    <div class="b2">Free to try today at onegovai.app</div>
+    <div class="b3">Built by Longacre Technologies (Private) Limited &middot;
+      Zimbabwe. OneGov AI provides legal information, not legal advice.</div>
+  </div>
+
+  <div class="spacer"></div>
+
+  <div class="foot">
+    <div class="qr"><img src="qr_onegovai.png" alt="QR"></div>
+    <div>
+      <div class="url">onegovai.app</div>
+      <div class="co">Scan the code to try it live.<br>
+        kudziezhuwaki@gmail.com</div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Inter, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    color: #18181b; }
+  .page { width: 210mm; height: 297mm; padding: 20mm 18mm; position: relative;
+    page-break-after: always; overflow: hidden; }
+  .dark { background: linear-gradient(160deg, #1e1b4b 0%, #312e81 50%, #4f46e5 100%);
+    color: #fff; }
+  .mark { width: 16mm; height: 16mm; border-radius: 4mm;
+    background: linear-gradient(135deg, #4f46e5, #8b5cf6);
+    display: inline-flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 7mm; font-weight: 800; }
+  .pgnum { position: absolute; bottom: 10mm; right: 18mm; font-size: 3.2mm;
+    color: #a1a1aa; }
+  .pgnum.light { color: #c7d2fe; }
+  h1 { font-size: 11mm; font-weight: 800; letter-spacing: -0.3mm; }
+  h2.sec { font-size: 8.5mm; font-weight: 800; color: #312e81;
+    margin-bottom: 3mm; letter-spacing: -0.2mm; }
+  .kicker { font-size: 3.6mm; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 1mm; color: #7c3aed; margin-bottom: 2.5mm; }
+  p, li { font-size: 3.9mm; line-height: 1.65; color: #3f3f46; }
+  .dark p { color: #e0e7ff; }
+  .rule { height: 0.8mm; width: 24mm; border-radius: 1mm; margin: 5mm 0 7mm;
+    background: linear-gradient(90deg, #4f46e5, #8b5cf6); }
+
+  /* cover */
+  .cov-brand { display: flex; align-items: center; gap: 6mm; }
+  .cov-mark { width: 26mm; height: 26mm; display: block; }
+  .cov-name { font-size: 15mm; font-weight: 800; }
+  .cov-title { margin-top: 42mm; font-size: 15.5mm; font-weight: 800;
+    line-height: 1.2; }
+  .cov-title .hl { color: #c4b5fd; }
+  .cov-sub { margin-top: 8mm; font-size: 5.2mm; line-height: 1.6; color: #e0e7ff;
+    max-width: 150mm; }
+  .cov-badge { position: absolute; bottom: 42mm; left: 18mm; right: 18mm;
+    background: rgba(255,255,255,.96); color: #1e1b4b; border-radius: 5mm;
+    padding: 7mm 9mm; }
+  .cov-badge .a { color: #4f46e5; font-weight: 800; font-size: 3.6mm;
+    text-transform: uppercase; letter-spacing: 0.8mm; }
+  .cov-badge .b { font-weight: 800; font-size: 5.4mm; margin-top: 1.5mm; }
+  .cov-badge .c { font-size: 3.5mm; color: #52525b; margin-top: 1.5mm; }
+  .cov-foot { position: absolute; bottom: 16mm; left: 18mm; font-size: 4.2mm;
+    font-weight: 700; color: #c7d2fe; }
+
+  /* generic cards */
+  .cards { display: flex; gap: 5mm; margin: 7mm 0; }
+  .card { flex: 1; background: #f4f4f8; border: 0.4mm solid #e4e4e7;
+    border-radius: 4mm; padding: 6mm; }
+  .card h3 { font-size: 4.4mm; color: #312e81; margin-bottom: 2mm; }
+  .card p { font-size: 3.5mm; }
+  .bignum { font-size: 12mm; font-weight: 800; color: #4f46e5; }
+  .bignum + p { font-size: 3.5mm; margin-top: 1mm; }
+
+  .quote { border-left: 1.5mm solid #8b5cf6; padding: 4mm 7mm; margin: 7mm 0;
+    background: #faf8ff; border-radius: 0 3mm 3mm 0; }
+  .quote p { font-style: italic; color: #4c1d95; font-size: 4.2mm; }
+
+  ul.tick { list-style: none; margin: 4mm 0; }
+  ul.tick li { padding-left: 8mm; position: relative; margin-bottom: 3mm; }
+  ul.tick li::before { content: "✓"; position: absolute; left: 0; top: 0;
+    width: 5.5mm; height: 5.5mm; border-radius: 50%; background: #ede9fe;
+    color: #6d28d9; font-size: 3.4mm; font-weight: 800; display: flex;
+    align-items: center; justify-content: center; }
+
+  .flow { display: flex; flex-direction: column; gap: 4mm; margin: 6mm 0; }
+  .fstep { display: flex; gap: 5mm; align-items: flex-start; }
+  .fnum { min-width: 9mm; height: 9mm; border-radius: 50%; background:
+    linear-gradient(135deg,#4f46e5,#8b5cf6); color: #fff; font-weight: 800;
+    font-size: 4.2mm; display: flex; align-items: center; justify-content: center; }
+  .fstep h4 { font-size: 4.2mm; color: #18181b; margin-bottom: 0.5mm; }
+  .fstep p { font-size: 3.6mm; }
+
+  table.spec { width: 100%; border-collapse: collapse; margin: 5mm 0; }
+  table.spec td { border: 0.35mm solid #e4e4e7; padding: 3mm 4mm;
+    font-size: 3.6mm; line-height: 1.5; vertical-align: top; }
+  table.spec td:first-child { font-weight: 700; color: #312e81; width: 42mm;
+    background: #f8f8fb; }
+
+  .team { display: flex; flex-direction: column; gap: 5mm; margin-top: 7mm; }
+  .tcard { border: 0.4mm solid #e4e4e7; border-radius: 4mm;
+    padding: 6mm 7mm; display: flex; gap: 6mm; align-items: flex-start; }
+  .tinit { min-width: 17mm; width: 17mm; height: 17mm; border-radius: 50%;
+    background: linear-gradient(135deg,#4f46e5,#8b5cf6); color:#fff;
+    font-size: 6.5mm; font-weight: 800; display: flex; align-items: center;
+    justify-content: center; }
+  .tcard h3 { font-size: 4.6mm; }
+  .tcard .role { font-size: 3.3mm; color: #7c3aed; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.5mm; margin: 0.8mm 0 2mm; }
+  .tcard p { font-size: 3.5mm; }
+  ul.cred { list-style: none; margin-top: 1.5mm; }
+  ul.cred li { padding-left: 5.5mm; position: relative; margin-bottom: 1.6mm;
+    font-size: 3.5mm; line-height: 1.5; }
+  ul.cred li::before { content: ""; position: absolute; left: 0; top: 2mm;
+    width: 2.6mm; height: 2.6mm; border-radius: 50%;
+    background: linear-gradient(135deg,#4f46e5,#8b5cf6); }
+
+  table.cmp { width: 100%; border-collapse: collapse; margin: 6mm 0; }
+  table.cmp th, table.cmp td { border: 0.35mm solid #e4e4e7; padding: 3mm 3.5mm;
+    font-size: 3.4mm; line-height: 1.45; vertical-align: top; text-align: center; }
+  table.cmp th { background: #312e81; color: #fff; font-size: 3.5mm; }
+  table.cmp th:first-child, table.cmp td:first-child { text-align: left;
+    font-weight: 700; color: #312e81; background: #f8f8fb; width: 38mm; }
+  table.cmp th.us { background: #4f46e5; }
+  table.cmp td.y { color: #15803d; font-weight: 800; background: #f6fdf8; }
+  table.cmp td.n { color: #b91c1c; font-weight: 800; }
+  table.cmp td.p { color: #a16207; font-weight: 700; }
+
+  /* back cover */
+  .back-center { position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%,-50%); text-align: center; width: 150mm; }
+  .back-center .qr { width: 44mm; height: 44mm; background: #fff;
+    border-radius: 4mm; padding: 2.5mm; margin: 8mm auto 0; }
+  .back-center .qr img { width: 100%; height: 100%; }
+  .back-center .url { font-size: 9.5mm; font-weight: 800; margin-top: 5mm; }
+  .back-center .co { font-size: 3.8mm; color: #c7d2fe; margin-top: 3mm;
+    line-height: 1.7; }
+</style>
+</head>
+<body>
+
+<!-- 1 · COVER -->
+<div class="page dark">
+  <div class="cov-brand">
+    <img class="cov-mark" src="onegov_icon.png" alt="OneGov AI">
+    <div class="cov-name">OneGov AI</div>
+  </div>
+  <div class="cov-title" style="margin-top:26mm">Zimbabwean law,<br>answered in<br>
+    <span class="hl">plain language.</span></div>
+  <div class="cov-sub">An AI legal research assistant grounded in
+    Zimbabwe&rsquo;s Constitution, Acts, Statutory Instruments and case law
+    with every citation verified against the gazetted text. Ask and be
+    answered in <b>English, Shona or Ndebele</b>.</div>
+  <div style="margin-top: 9mm; max-width: 160mm; background: rgba(255,255,255,.09);
+    border: 0.35mm solid rgba(255,255,255,.22); border-radius: 4mm;
+    padding: 5.5mm 7mm;">
+    <h4 style="font-size: 3.6mm; color: #c4b5fd; margin-bottom: 1.8mm;
+      text-transform: uppercase; letter-spacing: 0.8mm;">The bigger vision</h4>
+    <p style="color: #e0e7ff; font-size: 3.6mm;">OneGov AI is more than a
+    legal tool. It is a working model proving that government information,
+    laws, regulations, procedures and public services, can be delivered by
+    trustworthy AI agents under one platform. Legal information is the
+    proving ground, in Zimbabwe and beyond.</p>
+  </div>
+  <div class="cov-badge">
+    <div class="a">Live in production</div>
+    <div class="b">7,000+ Acts &amp; SIs &middot; 5,000+ judgments &middot;
+      100% citations verified</div>
+    <div class="c">Built by Longacre Technologies (Private) Limited &middot;
+      Zimbabwe</div>
+  </div>
+  <div class="cov-foot">onegovai.app</div>
+</div>
+
+<!-- 2 · THE PROBLEM -->
+<div class="page">
+  <div class="kicker">The problem</div>
+  <h2 class="sec">The law is public. Access to it isn&rsquo;t.</h2>
+  <div class="rule"></div>
+  <p>Zimbabwe&rsquo;s legal corpus, comprising the Constitution, hundreds of
+  Acts, thousands of Statutory Instruments and decades of superior-court
+  judgments, governs every business registered, every tenancy signed
+  and every dispute resolved in the country. Yet for most people that law is
+  effectively out of reach.</p>
+  <div class="cards">
+    <div class="card"><div class="bignum">1</div>
+      <p><b>Scattered sources.</b> Provisions live across gazettes, PDFs and
+      law reports that are hard to find and harder to search.</p></div>
+    <div class="card"><div class="bignum">2</div>
+      <p><b>Expert language.</b> Even when found, statutory text assumes
+      legal training the ordinary reader does not have.</p></div>
+    <div class="card"><div class="bignum">3</div>
+      <p><b>Costly research.</b> Professional research time is expensive,
+      and small firms and citizens often go without.</p></div>
+  </div>
+  <p>The result is a justice gap: citizens act without knowing their rights,
+  small businesses miss compliance obligations, and legal practitioners spend
+  hours on retrieval work that software should do in seconds. Closing that
+  gap is a direct contribution to SDG&nbsp;16 (peace, justice and
+  strong institutions) and to Africa&rsquo;s digital development
+  priorities on inclusive digital public services.</p>
+  <div class="quote"><p>&ldquo;Every answer should point back to the exact
+  section of the gazetted text it came from. Anything less is
+  guesswork.&rdquo;</p></div>
+  <div class="pgnum">2</div>
+</div>
+
+<!-- 3 · THE SOLUTION -->
+<div class="page">
+  <div class="kicker">The solution</div>
+  <h2 class="sec">Ask in plain language. Get the section.</h2>
+  <div class="rule"></div>
+  <p>OneGov AI is a web platform where anyone can ask a legal question in
+  everyday English, Shona or Ndebele and receive a clear, structured answer grounded in
+  Zimbabwean law, with section-level citations and links to the
+  original gazetted documents.</p>
+  <ul class="tick">
+    <li><b>Plain-language answers.</b> Complex provisions explained
+      simply, without losing legal precision.</li>
+    <li><b>Section-level citations.</b> Every claim cites the Act,
+      SI or judgment it rests on, down to the section.</li>
+    <li><b>Original sources one tap away.</b> Readers can open the
+      gazetted PDF behind any citation.</li>
+    <li><b>Case-law research.</b> Superior-court judgments searched
+      alongside legislation for a complete picture.</li>
+    <li><b>Drafting assistance.</b> First drafts of letters and
+      documents grounded in the applicable law.</li>
+    <li><b>Local languages.</b> Ask and be answered in English, Shona
+      or Ndebele, so the law is readable in the language you think in.</li>
+  </ul>
+  <div class="cards">
+    <div class="card"><div class="bignum">7,000+</div>
+      <p>Acts and Statutory Instruments in the searchable corpus</p></div>
+    <div class="card"><div class="bignum">5,000+</div>
+      <p>superior-court judgments for case-law research</p></div>
+    <div class="card"><div class="bignum">100%</div>
+      <p>of section citations verified against source text</p></div>
+  </div>
+  <div class="pgnum">3</div>
+</div>
+
+<!-- 4 · HOW IT WORKS -->
+<div class="page">
+  <div class="kicker">Under the hood</div>
+  <h2 class="sec">How OneGov AI works</h2>
+  <div class="rule"></div>
+  <p>OneGov AI is a retrieval-augmented generation (RAG) system: the AI does
+  not answer from memory. It first retrieves the relevant law, then
+  writes only from what it retrieved.</p>
+  <div class="flow">
+    <div class="fstep"><div class="fnum">1</div><div>
+      <h4>Question understanding</h4>
+      <p>Compound questions are automatically split into targeted searches,
+      so every legal issue in the question is researched properly.</p></div></div>
+    <div class="fstep"><div class="fnum">2</div><div>
+      <h4>Hybrid retrieval</h4>
+      <p>Semantic (vector) search and keyword (BM25) search run in parallel
+      over the full corpus, and their results are fused, catching both
+      the concept and the exact statutory phrase.</p></div></div>
+    <div class="fstep"><div class="fnum">3</div><div>
+      <h4>Cross-encoder reranking</h4>
+      <p>A second model re-reads the top candidates against the question and
+      promotes the passages that truly answer it.</p></div></div>
+    <div class="fstep"><div class="fnum">4</div><div>
+      <h4>Grounded answer generation</h4>
+      <p>The language model writes the answer from the retrieved provisions
+      and judgments, in plain language, with citations.</p></div></div>
+    <div class="fstep"><div class="fnum">5</div><div>
+      <h4>Citation verification</h4>
+      <p>Before the answer is shown, every section citation is checked
+      against what the retrieval actually returned. Unsupported citations are
+      repaired or removed. A confidently wrong citation is the one
+      failure this product refuses to ship.</p></div></div>
+  </div>
+  <div class="pgnum">4</div>
+</div>
+
+
+<!-- 5 · ARCHITECTURE -->
+<div class="page">
+  <div class="kicker">Under the hood</div>
+  <h2 class="sec">System architecture</h2>
+  <div class="rule"></div>
+  <p>From gazette to answer: official publications are collected weekly,
+  processed into a searchable legal corpus, and served through a retrieval
+  and reasoning pipeline that grounds every answer in the source text.</p>
+  <img src="onegov_architecture.png" alt="OneGov AI system architecture"
+    style="width: 174mm; margin-top: 8mm; border: 0.35mm solid #e4e4e7;
+    border-radius: 3mm; padding: 4mm; background: #fff;">
+  <p style="margin-top: 6mm; font-size: 3.3mm; color: #71717a;">The full
+  pipeline runs on a single modest cloud container. No GPUs are required in
+  production, which keeps the service affordable to operate and to use.</p>
+  <div class="pgnum">5</div>
+</div>
+
+<!-- 6 · THE CORPUS -->
+<div class="page">
+  <div class="kicker">The corpus</div>
+  <h2 class="sec">Built on the official texts</h2>
+  <div class="rule"></div>
+  <p>Answers are only as good as their sources. OneGov AI&rsquo;s corpus is
+  assembled from official and authoritative publications of Zimbabwean law,
+  processed into section-level passages that retrieval can pinpoint.</p>
+  <table class="spec">
+    <tr><td>Constitution</td><td>The Constitution of Zimbabwe (2013), fully
+      indexed at section level, including the Declaration of Rights.</td></tr>
+    <tr><td>Acts of Parliament</td><td>Principal legislation across
+      commercial, labour, criminal, family and administrative law.</td></tr>
+    <tr><td>Statutory Instruments</td><td>Thousands of SIs, the
+      regulations where day-to-day compliance obligations actually live.</td></tr>
+    <tr><td>Case law</td><td>Superior-court judgments, searchable alongside
+      legislation so authority and provision are read together.</td></tr>
+    <tr><td>Source documents</td><td>The original gazetted PDFs ship with the
+      platform, and every citation links to the document it came from.</td></tr>
+  </table>
+  <p>The ingestion pipeline is repeatable: new gazettes and judgments are
+  chunked, embedded and indexed on a rolling basis, so the corpus keeps pace
+  with the law.</p>
+  <div class="pgnum">6</div>
+</div>
+
+<!-- 6 · WHO IT'S FOR -->
+<div class="page">
+  <div class="kicker">Users</div>
+  <h2 class="sec">Who OneGov AI serves</h2>
+  <div class="rule"></div>
+  <div class="cards" style="flex-wrap:wrap">
+    <div class="card" style="flex-basis:47%"><h3>Citizens</h3>
+      <p>Tenants, employees, consumers and families checking their rights
+      and obligations before, or instead of, a costly
+      dispute.</p></div>
+    <div class="card" style="flex-basis:47%"><h3>Small businesses &amp;
+      SMEs</h3><p>Registration, licensing, tax and labour compliance,
+      answered without a retainer.</p></div>
+  </div>
+  <div class="cards" style="flex-wrap:wrap">
+    <div class="card" style="flex-basis:47%"><h3>Legal practitioners</h3>
+      <p>First-pass research in seconds: the relevant sections and
+      judgments surfaced with citations ready to check.</p></div>
+    <div class="card" style="flex-basis:47%"><h3>Students &amp;
+      researchers</h3><p>Law and business students exploring the statute
+      book with sources they can trace and trust.</p></div>
+  </div>
+  <div class="quote"><p>&ldquo;The platform is live at onegovai.app on a
+  freemium model: free questions for every citizen, subscriptions for
+  professional use.&rdquo;</p></div>
+  <p>The platform is in public testing, and we are engaging the Law Society
+  of Zimbabwe and the judiciary on responsible-use guidance: OneGov AI
+  provides legal information, not legal advice, and says so clearly to every
+  user.</p>
+  <div class="pgnum">7</div>
+</div>
+
+<!-- 7b · BUSINESS MODEL & DATA PROTECTION -->
+<div class="page">
+  <div class="kicker">Business model &amp; trust</div>
+  <h2 class="sec">How OneGov AI makes money</h2>
+  <div class="rule"></div>
+  <p>OneGov AI runs on a <b>freemium revenue model</b>, already live in
+  production with <b>local payment integration</b>.</p>
+  <div class="cards">
+    <div class="card"><h3>Citizens &middot; Free</h3>
+      <p>Free daily questions for every citizen. Access to the law is the
+      mission; the free tier is permanent.</p></div>
+    <div class="card"><h3>Plus &amp; Pro &middot; Subscriptions</h3>
+      <p>Paid tiers for legal practitioners, SMEs and researchers: higher
+      limits, deeper research sessions and professional workflows.</p></div>
+    <div class="card"><h3>Institutions &middot; API</h3>
+      <p>API access and partnerships for law firms, universities, publishers
+      and government programmes.</p></div>
+  </div>
+  <div class="quote"><p>&ldquo;Citizens pay nothing. Professionals and
+  institutions, who capture the most value, fund the platform.&rdquo;</p></div>
+  <h2 class="sec" style="margin-top:6mm">Data protection</h2>
+  <div class="rule"></div>
+  <ul class="tick">
+    <li><b>Zimbabwe Data Protection Act.</b> Built to comply with the Data
+      Protection Act [Chapter 11:12], with POTRAZ as the data protection
+      authority.</li>
+    <li><b>Purpose-limited processing.</b> Queries are processed only to
+      answer the question and improve the service; they are never sold or
+      shared with third parties.</li>
+    <li><b>No card credentials held.</b> Payments run through an accredited local payment provider;
+      OneGov AI never stores card or wallet credentials.</li>
+    <li><b>Transparent sources.</b> Every answer cites the official gazetted
+      text, so users can verify what the platform tells them.</li>
+  </ul>
+  <div class="pgnum">8</div>
+</div>
+
+<!-- 8b · COMPARISON -->
+<div class="page">
+  <div class="kicker">How we compare</div>
+  <h2 class="sec">The gap OneGov AI fills</h2>
+  <div class="rule"></div>
+  <p>Zimbabweans with a legal question today choose between general AI
+  chatbots, global legal AI platforms such as Harvey AI, legacy legal
+  databases, or a lawyer&rsquo;s retainer. Each fails ordinary Zimbabwean
+  users in a different way.</p>
+  <table class="cmp">
+    <tr><th></th><th class="us">OneGov AI</th><th>General AI chatbots</th>
+      <th>Global legal AI<br>(e.g. Harvey AI)</th>
+      <th>Legacy legal databases</th><th>Hiring a lawyer</th></tr>
+    <tr><td>Grounded in Zimbabwe&rsquo;s gazetted texts</td>
+      <td class="y">Yes</td><td class="n">No</td><td class="n">No</td>
+      <td class="y">Yes</td><td class="y">Yes</td></tr>
+    <tr><td>Plain-language answers, not documents</td>
+      <td class="y">Yes</td><td class="y">Yes</td>
+      <td class="p">Built for lawyers</td><td class="n">No</td>
+      <td class="p">Varies</td></tr>
+    <tr><td>Verified section-level citations</td>
+      <td class="y">Yes</td><td class="n">No, invents sections</td>
+      <td class="n">Not for Zimbabwean law</td>
+      <td class="p">Manual</td><td class="y">Yes</td></tr>
+    <tr><td>Case law and legislation together</td>
+      <td class="y">Yes</td><td class="n">No</td><td class="n">No local
+      corpus</td><td class="p">Separate searches</td>
+      <td class="y">Yes</td></tr>
+    <tr><td>English, Shona and Ndebele</td>
+      <td class="y">Yes</td><td class="p">Ungrounded</td><td class="n">No</td>
+      <td class="n">No</td><td class="p">Varies</td></tr>
+    <tr><td>Priced for ordinary citizens</td>
+      <td class="y">Free tier</td><td class="y">Free tier</td>
+      <td class="n">Enterprise pricing</td>
+      <td class="n">Professional prices</td><td class="n">Expensive</td></tr>
+    <tr><td>Answers in seconds</td>
+      <td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td>
+      <td class="n">Research time</td><td class="n">Days</td></tr>
+  </table>
+  <div class="quote"><p>&ldquo;Global legal AI platforms like Harvey serve
+  law firms in major markets at enterprise prices, with no Zimbabwean corpus.
+  Legacy databases answer with documents. General chatbots answer with
+  confidence but no grounding. OneGov AI sits in the gap: verifiable
+  Zimbabwean answers at consumer prices.&rdquo;</p></div>
+  <div class="pgnum">9</div>
+</div>
+
+<!-- 7 · TRACTION & ROADMAP -->
+<div class="page">
+  <div class="kicker">Traction &amp; roadmap</div>
+  <h2 class="sec">Live, used, and improving weekly</h2>
+  <div class="rule"></div>
+  <ul class="tick">
+    <li><b>Live in production</b> at onegovai.app, deployed on cloud
+      infrastructure with local payment integration live.</li>
+    <li><b>Real users, real questions,</b> from tenancy and labour
+      rights to statutory-instrument compliance and case-law research.</li>
+    <li><b>Continuous engineering.</b> Retrieval quality, answer
+      latency and citation verification improve release by release.</li>
+    <li><b>Institutional engagement under way</b> with the legal profession
+      and academic partners.</li>
+  </ul>
+  <h2 class="sec" style="margin-top:8mm">Next 12 months</h2>
+  <div class="rule"></div>
+  <div class="flow">
+    <div class="fstep"><div class="fnum">1</div><div>
+      <h4>Corpus completion</h4><p>Close remaining coverage gaps in Acts and
+      annual SI runs; deepen the judgment archive.</p></div></div>
+    <div class="fstep"><div class="fnum">2</div><div>
+      <h4>Professional tier</h4><p>Practitioner workflows: deeper research
+      sessions, drafting, matter folders and export.</p></div></div>
+    <div class="fstep"><div class="fnum">3</div><div>
+      <h4>Reach</h4><p>Mobile-first delivery and partnerships that put legal
+      information where citizens already are.</p></div></div>
+    <div class="fstep"><div class="fnum">4</div><div>
+      <h4>Regional blueprint</h4><p>The pipeline is jurisdiction-agnostic:
+      the same architecture can serve other African statute books.</p></div></div>
+  </div>
+  <div style="margin-top: 8mm; background: #faf8ff; border: 0.35mm solid
+    #ddd6fe; border-radius: 3mm; padding: 5mm 6mm;">
+    <h4 style="font-size: 4.2mm; color: #4f46e5; margin-bottom: 2mm;">What
+    we are looking for</h4>
+    <p style="font-size: 3.6mm;">OneGov AI is raising <b>seed funding to
+    scale</b>. The immediate constraint is <b>computing</b>: cloud capacity
+    for the vector indexes, retrieval and AI inference that every answer
+    depends on. Seed capital goes
+    directly into compute capacity, completing the corpus, and mobile-first
+    delivery, so the platform can serve a national user base reliably and
+    affordably.</p>
+  </div>
+  <div class="pgnum">10</div>
+</div>
+
+<!-- 9 · BACK COVER -->
+<div class="page dark">
+  <div class="cov-brand">
+    <img class="cov-mark" src="onegov_icon.png" alt="OneGov AI">
+    <div class="cov-name">OneGov AI</div>
+  </div>
+  <div class="back-center">
+    <div style="font-size:8.5mm;font-weight:800;line-height:1.3">Try it
+      yourself. Ask it a legal question.</div>
+    <div class="qr"><img src="qr_onegovai.png" alt="QR code"></div>
+    <div class="url">onegovai.app</div>
+    <div class="co">Longacre Technologies (Private) Limited &middot;
+      Zimbabwe<br>kudziezhuwaki@gmail.com</div>
+  </div>
+</div>
+
+</body>
+</html>

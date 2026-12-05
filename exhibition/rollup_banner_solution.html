@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  @page { size: 850mm 2000mm; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 850mm; height: 2000mm; }
+  body {
+    font-family: Inter, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: linear-gradient(160deg, #1e1b4b 0%, #312e81 45%, #4f46e5 100%);
+    color: #fff; display: flex; flex-direction: column;
+    padding: 65mm 60mm 60mm;
+  }
+  .mark { width: 100mm; height: 100mm; display: block; }
+  .brandrow { display: flex; align-items: center; gap: 20mm; }
+  .brand { font-size: 66mm; font-weight: 800; letter-spacing: -1mm; }
+  .tag { margin-top: 44mm; font-size: 46mm; font-weight: 800; line-height: 1.22; }
+  .tag .hl { color: #c4b5fd; }
+  .sub { margin-top: 22mm; font-size: 22mm; line-height: 1.5; color: #e0e7ff;
+    font-weight: 400; }
+  .shot {
+    margin-top: 42mm; background: rgba(255,255,255,.08);
+    border: 0.8mm solid rgba(255,255,255,.22); border-radius: 16mm;
+    padding: 16mm;
+  }
+  .shot img { width: 100%; display: block; border-radius: 10mm; }
+  .shot .cap { text-align: center; font-size: 15mm; color: #c7d2fe;
+    margin-top: 12mm; font-style: italic; }
+  .sol { margin-top: 46mm; }
+  .sol h2 { font-size: 25mm; text-transform: uppercase; letter-spacing: 4mm;
+    color: #a5b4fc; margin-bottom: 22mm; font-weight: 700; }
+  .item { display: flex; gap: 16mm; align-items: flex-start; margin-bottom: 19mm; }
+  .ck { min-width: 26mm; height: 26mm; border-radius: 50%; background: #fff;
+    color: #4f46e5; display: flex; align-items: center; justify-content: center;
+    font-size: 15mm; font-weight: 800; }
+  .item p { font-size: 20mm; line-height: 1.42; color: #eef2ff; padding-top: 1mm; }
+  .item p b { color: #fff; }
+  .badge {
+    margin-top: 46mm; background: #fff; color: #1e1b4b;
+    border-radius: 17mm; padding: 28mm 30mm; text-align: center;
+  }
+  .badge .b1 { font-size: 21mm; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 1.5mm; color: #4f46e5; }
+  .badge .b2 { font-size: 26mm; font-weight: 800; margin-top: 8mm; line-height: 1.3; }
+  .badge .b3 { font-size: 15.5mm; margin-top: 8mm; color: #52525b; }
+  .spacer { flex: 1; }
+  .foot { display: flex; align-items: center; gap: 26mm; }
+  .qr { width: 125mm; height: 125mm; background: #fff; border-radius: 10mm;
+    padding: 6mm; }
+  .qr img { width: 100%; height: 100%; }
+  .foot .url { font-size: 38mm; font-weight: 800; }
+  .foot .co { font-size: 16.5mm; color: #c7d2fe; margin-top: 8mm; line-height: 1.5; }
+</style>
+</head>
+<body>
+  <div class="brandrow">
+    <img class="mark" src="onegov_icon.png" alt="OneGov AI">
+    <div class="brand">OneGov AI</div>
+  </div>
+
+  <div class="tag">Ask in <span class="hl">plain language</span>.<br>
+  Get the exact section.</div>
+
+  <div class="sub">Ask any legal question in English, Shona or Ndebele and get
+  a clear answer grounded in Zimbabwe&rsquo;s Constitution, Acts, Statutory
+  Instruments and case law.</div>
+
+  <div class="shot">
+    <img src="onegov_home.png" alt="OneGov AI screenshot">
+    <div class="cap">onegovai.app &middot; live in production</div>
+  </div>
+
+  <div class="sol">
+    <h2>The solution</h2>
+    <div class="item"><div class="ck">&#10003;</div><p><b>Plain-language
+      answers.</b> Complex provisions explained simply, without losing
+      legal precision.</p></div>
+    <div class="item"><div class="ck">&#10003;</div><p><b>Section-level
+      citations.</b> Every claim cites the Act, SI or judgment it rests
+      on.</p></div>
+    <div class="item"><div class="ck">&#10003;</div><p><b>Original sources
+      one tap away.</b> Open the gazetted PDF behind any citation.</p></div>
+    <div class="item"><div class="ck">&#10003;</div><p><b>Case law
+      included.</b> Superior-court judgments searched alongside
+      legislation.</p></div>
+    <div class="item"><div class="ck">&#10003;</div><p><b>Verified before you
+      see it.</b> Every citation is checked against the source text.</p></div>
+    <div class="item"><div class="ck">&#10003;</div><p><b>Drafting
+      assistance.</b> First drafts of letters and documents grounded in
+      the applicable law.</p></div>
+  </div>
+
+  <div class="badge">
+    <div class="b1">Live in production</div>
+    <div class="b2">7,000+ Acts &amp; SIs &middot; 5,000+ judgments<br>
+      100% of citations verified</div>
+    <div class="b3">Built by Longacre Technologies (Private) Limited &middot;
+      Zimbabwe. OneGov AI provides legal information, not legal advice.</div>
+  </div>
+
+  <div class="spacer"></div>
+
+  <div class="foot">
+    <div class="qr"><img src="qr_onegovai.png" alt="QR"></div>
+    <div>
+      <div class="url">onegovai.app</div>
+      <div class="co">Scan the code to try it live.<br>
+        kudziezhuwaki@gmail.com</div>
+    </div>
+  </div>
+</body>
+</html>

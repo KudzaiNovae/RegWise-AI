@@ -469,20 +469,6 @@
     padding: 9px 16px 2px; max-width: 740px; margin: 0 auto;
   }
 
-  /* Maintenance banner */
-  #maint-banner {
-    display: none; align-items: center; justify-content: center; gap: 10px;
-    background: #b45309; color: #fff; font-size: 13px; font-weight: 500;
-    padding: 8px 14px; text-align: center;
-    padding-top: max(8px, env(safe-area-inset-top));
-  }
-  #maint-banner.show { display: flex; }
-  #maint-banner button {
-    background: rgba(255,255,255,.18); color: #fff; border: none;
-    border-radius: 7px; padding: 2px 9px; font-size: 12px; cursor: pointer;
-    flex-shrink: 0;
-  }
-
   /* Questions-left pill above composer */
   .qleft {
     max-width: 740px; margin: 0 auto 6px; text-align: center;
@@ -1183,11 +1169,6 @@
   <div id="overlay" onclick="closeSidebar()"></div>
 
   <div id="content">
-    <div id="maint-banner">
-      <span>&#128295; Scheduled maintenance today, 24 July. You may
-        experience some slowdowns. Thanks for your patience.</span>
-      <button onclick="dismissMaint()">Dismiss</button>
-    </div>
     <div id="topbar">
       <button class="icon-btn" onclick="toggleSidebar()" title="Toggle sidebar" aria-label="Toggle sidebar">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -3884,16 +3865,6 @@ document.getElementById('wp-resize').addEventListener('mousedown', e => {
   document.addEventListener('mousemove', move);
   document.addEventListener('mouseup', up);
 });
-
-/* ---------------- Maintenance banner (shown through 24 July 2026) --- */
-const MAINT_KEY = 'onegov_maint_20260724';
-if (Date.now() < Date.parse('2026-07-25T00:00:00+02:00') &&
-    !localStorage.getItem(MAINT_KEY))
-  document.getElementById('maint-banner').classList.add('show');
-function dismissMaint() {
-  localStorage.setItem(MAINT_KEY, '1');
-  document.getElementById('maint-banner').classList.remove('show');
-}
 
 /* ---------------- Offline banner ---------------- */
 const netBanner = document.getElementById('net-banner');
