@@ -7,11 +7,11 @@ logging in once with `hf auth login` (a token with write access).
 
     .venv/bin/python scripts/deploy_hf.py                 # upload + secrets
     .venv/bin/python scripts/deploy_hf.py --secrets-only   # just push .env keys
-    SPACE_ID=me/RegWise-AI .venv/bin/python scripts/deploy_hf.py
+    SPACE_ID=me/regwise .venv/bin/python scripts/deploy_hf.py
 
 Only the files the Dockerfile copies are uploaded (about 4.6 GB the first
-time; later runs upload only what changed). upload_large_folder is
-resumable: if the connection drops, run the same command again.
+time; later runs upload only what changed). If the connection drops, run
+the same command again: files already uploaded are skipped.
 
 The Space builds the Dockerfile itself. Its free CPU tier (2 vCPU, 16 GB
 RAM) fits RegWise, but its disk is wiped on every restart: to keep users
@@ -57,7 +57,7 @@ def main() -> int:
         user = api.whoami()["name"]
     except Exception:
         sys.exit("Not logged in: run `.venv/bin/hf auth login` first.")
-    space = os.getenv("SPACE_ID", f"{user}/RegWise-AI")
+    space = os.getenv("SPACE_ID", f"{user}/regwise")
 
     for f in ["data/chroma", "data/processed/chunks.jsonl",
               "vendor/onnx_models", "vendor/fastembed_cache"]:
@@ -84,10 +84,14 @@ def main() -> int:
         print("    variable DATA_DIR=/data (needs persistent storage)")
 
     if not args.secrets_only:
-        print("==> Uploading (resumable; rerun if interrupted)")
-        api.upload_large_folder(repo_id=space, repo_type="space",
-                                folder_path=str(ROOT),
-                                allow_patterns=ALLOW, ignore_patterns=IGNORE)
+        # upload_folder, not upload_large_folder: the latter re-creates the
+        # repo without space_sdk and fails for Spaces (huggingface_hub 1.24).
+        # Files already on the Space are skipped, so a rerun resumes.
+        print("==> Uploading (rerun if interrupted; unchanged files skip)")
+        api.upload_folder(repo_id=space, repo_type="space",
+                          folder_path=str(ROOT),
+                          allow_patterns=ALLOW, ignore_patterns=IGNORE,
+                          commit_message="Deploy RegWise AI")
 
     print(f"==> Done. Build logs: https://huggingface.co/spaces/{space}")
     print(f"    App: {url}")

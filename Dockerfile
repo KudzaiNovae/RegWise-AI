@@ -11,6 +11,9 @@ RUN chown user /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 USER user
+# Created as the app user so the DB, logs and chroma can be written;
+# COPY --chown does not cover the parent directories COPY creates.
+RUN mkdir -p data/processed data/raw data/chroma
 
 # ---- Layers ordered by change frequency (rarest first): a code edit
 # ---- then only rebuilds/pushes the small code layers at the bottom;
