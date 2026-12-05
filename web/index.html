@@ -20,7 +20,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#131316" media="(prefers-color-scheme: dark)">
 <style>
@@ -268,8 +268,9 @@
   }
   html { color-scheme: light dark; }
 </style>
+<link rel="stylesheet" href="/theme.css">
 </head>
-<body>
+<body class="marketing">
 <div id="maint-banner" style="display:none;align-items:center;
   justify-content:center;gap:10px;background:#b45309;color:#fff;
   font-size:13px;font-weight:500;padding:8px 14px;text-align:center">
@@ -303,7 +304,7 @@ if (Date.now() < Date.parse('2026-07-25T00:00:00+02:00') &&
 
 <div class="wrap">
 
-  <header>
+  <header class="hero-band">
     <span class="eyebrow"><span class="dot"></span>
       Free to start · English · chiShona · isiNdebele</span>
     <h1>Stay <em>compliant</em> in Zimbabwe — every answer cited,
@@ -352,41 +353,73 @@ if (Date.now() < Date.parse('2026-07-25T00:00:00+02:00') &&
     </div>
   </header>
 
+  <div class="coverage">
+    <div class="lbl">Grounded in the instruments that bind businesses</div>
+    <div class="items">
+      <span>Companies and Other Business Entities Act</span>
+      <span>Labour Act</span>
+      <span>Value Added Tax Act</span>
+      <span>Cyber and Data Protection Act</span>
+      <span>Consumer Protection Act</span>
+      <span>Exchange Control Act</span>
+      <span>NSSA Act</span>
+      <span>Manpower Planning and Development Act</span>
+      <span>Customs and Excise Act</span>
+      <span>Statutory Instruments</span>
+      <span class="reg">ZIMRA</span><span class="reg">RBZ</span>
+      <span class="reg">POTRAZ</span><span class="reg">NSSA</span>
+      <span class="reg">ZIMDEF</span>
+    </div>
+  </div>
+
   <section class="sect" id="features">
     <h2>Ask. Watch. Check.</h2>
     <p class="plead">For owners, compliance officers, HR leads and
       accountants: the law that binds your business, the regulator notices
       that change it, and the obligations that apply to you.</p>
     <div class="feat-grid">
-      <div class="feat"><div class="ic">&#9878;&#65039;</div>
-        <h3>Answers with citations</h3>
-        <p>Every answer cites the exact section, SI or case and links you
-          to the original gazetted text so you can verify it yourself.</p></div>
-      <div class="feat"><div class="ic">&#127963;&#65039;</div>
-        <h3>Court judgments</h3>
-        <p>Constitutional Court, Supreme Court, High Court and Labour Court
-          decisions, searchable by party, citation or court.</p></div>
-      <div class="feat"><div class="ic">&#9998;&#65039;</div>
-        <h3>Document drafting</h3>
-        <p>Demands, contracts, affidavits, court applications, summonses,
-          pleas, leases, wills, opinions and more, with refine-and-export
-          to Word or PDF.</p></div>
-      <div class="feat"><div class="ic">&#127757;</div>
-        <h3>Three languages</h3>
-        <p>Ask and read answers in English, chiShona or isiNdebele.</p></div>
-      <div class="feat"><div class="ic">&#128196;</div>
-        <h3>All documents free</h3>
-        <p>Browse, read and download every Act, SI, gazette and judgment
-          in the catalogue at no cost, always.</p></div>
+      <div class="feat"><div class="ic">&#128172;</div>
+        <h3>Ask: cited answers</h3>
+        <p>Plain-language answers with the exact section, SI or notice
+          cited, and the original text open beside the answer to verify.</p></div>
       <div class="feat"><div class="ic">&#128276;</div>
         <h3>Watch: amendment alerts</h3>
         <p>Watch the Acts and SIs your business relies on and get flagged
-          when a new instrument amends or replaces them.</p></div>
+          when a newly gazetted instrument amends or replaces them.</p></div>
       <div class="feat"><div class="ic">&#9989;</div>
         <h3>Check: your obligations</h3>
         <p>Describe your business (sector, staff, turnover, data you hold)
           and get the licences, registrations and filings that apply, each
           with its source.</p></div>
+      <div class="feat"><div class="ic">&#9200;</div>
+        <h3>Deadlines and penalties, flagged</h3>
+        <p>Any date, period or penalty in the cited text is pulled out as
+          its own line, so the obligation is never buried in prose.</p></div>
+      <div class="feat"><div class="ic">&#127757;</div>
+        <h3>English, chiShona, isiNdebele</h3>
+        <p>Ask in any of the three; answers are retrieved from the English
+          legislation, so nothing is lost in translation.</p></div>
+      <div class="feat"><div class="ic">&#128737;&#65039;</div>
+        <h3>Refuses instead of guessing</h3>
+        <p>If the sources do not support an answer, RegWise says so.
+          Citations are checked against what was actually retrieved.</p></div>
+    </div>
+  </section>
+
+  <section class="sect" id="enterprise">
+    <h2>Built for compliance teams</h2>
+    <p class="plead">For the owner, the compliance officer, the HR lead and
+      the accountant, and for the systems they already use.</p>
+    <div class="trust">
+      <div><h3>Verifiable by design</h3>
+        <p>Hybrid vector and keyword retrieval keeps section numbers and
+          legal terms exact; every claim links to its source text.</p></div>
+      <div><h3>Your model, your jurisdiction</h3>
+        <p>Runs on open-weight models through the CAIMEx gateway, or on a
+          locally hosted model, so the stack can stay in Zimbabwe.</p></div>
+      <div><h3>API and exports</h3>
+        <p>Ask and search over a REST API, and export cited answers to
+          Word or PDF for the compliance file.</p></div>
     </div>
   </section>
 

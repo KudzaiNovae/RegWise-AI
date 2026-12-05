@@ -7,7 +7,7 @@
 <title>RegWise | Zimbabwe's Constitution, Acts, statutory instruments and notices</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -1127,8 +1127,9 @@
     cursor: pointer; }
   .show-more:hover { border-color: var(--accent); }
 </style>
+<link rel="stylesheet" href="/theme.css">
 </head>
-<body>
+<body class="app-page">
 <div id="app">
 
   <aside id="sidebar">
@@ -1193,8 +1194,16 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
              stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
       </button>
-      <span class="top-title">Constitution &middot; Acts &middot; SIs
-        &middot; Notices &middot; Gazettes &middot; Policies</span>
+      <span class="top-title"><span class="crumb">Zimbabwe &rsaquo;</span>
+        Compliance workspace</span>
+      <span class="mode-pills" role="tablist" aria-label="Mode">
+        <button class="on" id="mode-ask" onclick="setMode('ask')"
+                title="Ask a cited compliance question">Ask</button>
+        <button id="mode-watch" onclick="setMode('watch')"
+                title="Amendment alerts for the Acts and SIs you rely on">Watch</button>
+        <button id="mode-check" onclick="setMode('check')"
+                title="List the obligations that apply to your business">Check</button>
+      </span>
       <span style="flex:1"></span>
       <button class="top-pill" id="cl-toggle" onclick="toggleCaselaw()"
               title="Bias answers towards court judgments and precedent">
@@ -1450,8 +1459,21 @@ function ensureChat(firstMsg) {
 function esc(s) {
   return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
+/* Lines the agent starts with "Deadline:" / "Penalty:" become alert
+   rows with a chip, so obligations stand out from the prose. */
+function obligationChips(html) {
+  return html.replace(
+    /(<p>|<li>|<br>\n?)\s*(?:<strong>)?\s*(Deadline|Penalty)\s*:\s*(?:<\/strong>)?\s*:?\s*([\s\S]*?)(?=<\/p>|<\/li>|<br>)/gi,
+    (m, open, kind, rest) => {
+      const k = kind.toLowerCase();
+      return `${open}<span class="ob-line ${k}"><span class="ob-chip ${k}">`
+        + `${kind}</span>${rest}</span>`;
+    });
+}
+
 function md(text) {
-  return linkifyCases(DOMPurify.sanitize(marked.parse(text)));
+  return obligationChips(
+    linkifyCases(DOMPurify.sanitize(marked.parse(text))));
 }
 
 /* Neutral citations like [2026] ZWHHC 179 become chips that open the
@@ -1516,18 +1538,66 @@ function vintageChip(v) {
   }">as at ${v.date}</span>`;
 }
 
-/* Check mode: turn a short business profile into a grounded
-   obligations question. It runs through the same cited-answer agent. */
+/* Ask / Watch / Check. Ask is the chat; Watch opens amendment
+   watches; Check collects a business profile and asks the cited agent
+   for the obligations that apply. All three use the same grounded
+   pipeline, so every obligation still carries its section. */
+function setMode(m) {
+  for (const k of ['ask', 'watch', 'check'])
+    document.getElementById('mode-' + k)?.classList.toggle('on', k === m);
+  if (m === 'watch') {
+    if (!authState.email) {
+      setMode('ask');
+      return openAuth('login', 'Sign in to watch Acts and SIs for amendments.');
+    }
+    openWatches();
+  } else if (m === 'check') {
+    checkBusiness();
+  } else {
+    document.querySelector('.composer textarea')?.focus();
+  }
+}
+
 function checkBusiness() {
-  const d = prompt('Describe your business in a line or two: sector, '
-    + 'where, staff count, rough turnover, and any personal data you keep.',
-    'Retail shop in Harare, 12 staff, VAT registered, keeps customer phone numbers');
-  if (!d || !d.trim()) return;
-  ask('Check my business: ' + d.trim() + '. List the licences, '
-    + 'registrations, filings and data-protection duties that apply to '
-    + 'this business. For each give the section that imposes it, and any '
-    + 'deadline or penalty the text sets. Say which items you could not '
-    + 'confirm from the sources.');
+  modalWrap.classList.add('show');
+  modalBox.innerHTML = `<h3>Check my business
+    <button class="x" onclick="closeModal(); setMode('ask')">&times;</button></h3>
+    <div class="auth-body">
+      <p style="font-size:13px;color:var(--muted)">Describe your business.
+      RegWise lists the licences, registrations and filings that apply,
+      each with the section that imposes it and any deadline or penalty.
+      Use sample details, not confidential records.</p>
+      <label class="ck-l">Sector and what you do</label>
+      <input id="ck-sector" placeholder="e.g. Retail shop selling groceries in Harare">
+      <label class="ck-l">Number of employees</label>
+      <input id="ck-staff" type="number" min="0" placeholder="e.g. 12">
+      <label class="ck-l">Approximate annual turnover (US$)</label>
+      <input id="ck-turnover" placeholder="e.g. 150,000">
+      <label class="ck-l">Personal data you keep</label>
+      <input id="ck-data" placeholder="e.g. customer phone numbers, staff ID and payroll">
+      <div class="auth-err" id="ck-err"></div>
+      <button class="auth-submit" onclick="runCheck()">Check obligations</button>
+    </div>`;
+  setTimeout(() => document.getElementById('ck-sector')?.focus(), 30);
+}
+
+function runCheck() {
+  const v = id => (document.getElementById(id)?.value || '').trim();
+  const sector = v('ck-sector');
+  if (!sector) {
+    document.getElementById('ck-err').textContent = 'Describe the business first.';
+    return;
+  }
+  const parts = [sector];
+  if (v('ck-staff')) parts.push(v('ck-staff') + ' employees');
+  if (v('ck-turnover')) parts.push('annual turnover about US$' + v('ck-turnover'));
+  if (v('ck-data')) parts.push('keeps personal data: ' + v('ck-data'));
+  closeModal(); setMode('ask');
+  ask('Check my business: ' + parts.join('; ') + '. List the licences, '
+    + 'registrations, filings, tax, employment and data-protection duties '
+    + 'that apply to this business, grouped by regulator. For each give '
+    + 'the section that imposes it, and any deadline or penalty the text '
+    + 'sets. Say which items you could not confirm from the sources.');
 }
 
 function welcomeHTML() {
