@@ -41,7 +41,7 @@ MODEL = os.getenv("MODEL", "claude-haiku-4-5")
 ANTHROPIC_BASE_URL = "https://api.anthropic.com/v1/"
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.6-flash")
 GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
 # Free-tier daily quotas are PER MODEL, so the agent rotates through this
 # list: when one model's quota is exhausted it benches that model and
@@ -49,7 +49,7 @@ GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
 GEMINI_MODELS: list[str] = []
 for _m in os.getenv(
         "GEMINI_MODELS",
-        f"{GEMINI_MODEL},gemini-flash-latest,gemini-3.6-flash").split(","):
+        f"{GEMINI_MODEL},gemini-3.5-flash,gemini-flash-latest").split(","):
     _m = _m.strip()
     if _m and _m not in GEMINI_MODELS:
         GEMINI_MODELS.append(_m)

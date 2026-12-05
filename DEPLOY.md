@@ -28,7 +28,7 @@ docker build -t onegov .
 docker run -p 8000:8000 \
   -e PROVIDER=gemini \
   -e GEMINI_API_KEY=... \
-  -e GEMINI_MODEL=gemini-2.5-flash \
+  -e GEMINI_MODEL=gemini-3.6-flash \
   onegov
 ```
 
