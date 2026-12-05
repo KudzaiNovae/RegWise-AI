@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  @page { size: 148mm 210mm; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Inter, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    width: 148mm; height: 210mm; color: #18181b; display: flex;
+    flex-direction: column; }
+  .top { background: linear-gradient(160deg, #1e1b4b, #4f46e5); color: #fff;
+    padding: 10mm 12mm 8mm; }
+  .brandrow { display: flex; align-items: center; gap: 4mm; }
+  .mark { width: 12mm; height: 12mm; display: block; }
+  .brand { font-size: 7.5mm; font-weight: 800; }
+  .tag { margin-top: 4.5mm; font-size: 7.6mm; font-weight: 800; line-height: 1.25; }
+  .tag .hl { color: #c4b5fd; }
+  .sub { margin-top: 2.5mm; font-size: 3.5mm; line-height: 1.55; color: #e0e7ff; }
+  .mid { padding: 6mm 12mm 0; flex: 1; }
+  ul.tick { list-style: none; }
+  ul.tick li { padding-left: 7mm; position: relative; margin-bottom: 2.4mm;
+    font-size: 3.4mm; line-height: 1.45; color: #3f3f46; }
+  ul.tick li::before { content: "✓"; position: absolute; left: 0; top: 0.2mm;
+    width: 4.6mm; height: 4.6mm; border-radius: 50%; background: #ede9fe;
+    color: #6d28d9; font-size: 2.9mm; font-weight: 800; display: flex;
+    align-items: center; justify-content: center; }
+  .stats { display: flex; gap: 3.5mm; margin: 4mm 0; }
+  .stat { flex: 1; background: #f4f4f8; border: 0.35mm solid #e4e4e7;
+    border-radius: 3mm; padding: 3mm; text-align: center; }
+  .stat b { display: block; font-size: 6.2mm; font-weight: 800; color: #4f46e5; }
+  .stat span { font-size: 2.7mm; color: #52525b; line-height: 1.35;
+    display: block; margin-top: 0.8mm; }
+  .badge { background: #faf8ff; border: 0.35mm solid #ddd6fe; border-radius: 3mm;
+    padding: 3mm 5mm; font-size: 2.9mm; color: #4c1d95; line-height: 1.5; }
+  .badge b { color: #4f46e5; }
+  .foot { background: #1e1b4b; color: #fff; padding: 6mm 12mm;
+    display: flex; align-items: center; gap: 7mm; }
+  .qr { width: 26mm; height: 26mm; background: #fff; border-radius: 2.5mm;
+    padding: 1.5mm; }
+  .qr img { width: 100%; height: 100%; }
+  .furl { font-size: 7.2mm; font-weight: 800; }
+  .fco { font-size: 3mm; color: #c7d2fe; margin-top: 1.5mm; line-height: 1.6; }
+</style>
+</head>
+<body>
+  <div class="top">
+    <div class="brandrow"><img class="mark" src="onegov_icon.png" alt="OneGov AI">
+      <div class="brand">OneGov AI</div></div>
+    <div class="tag">Zimbabwean law, answered in
+      <span class="hl">plain language.</span></div>
+    <div class="sub">Ask any legal question in English, Shona or Ndebele and get a
+      clear answer with the exact section of the Constitution, Act, Statutory
+      Instrument or judgment it comes from.</div>
+  </div>
+  <div class="mid">
+    <ul class="tick">
+      <li><b>Grounded, not guessed.</b> Answers are written from the
+        retrieved law, and every citation is verified before you see it.</li>
+      <li><b>Original sources one tap away.</b> Open the gazetted PDF
+        behind any citation.</li>
+      <li><b>Case law included.</b> Judgments searched alongside
+        legislation.</li>
+      <li><b>Drafting assistance.</b> First drafts of letters and documents
+        grounded in the applicable law.</li>
+      <li><b>Free to try.</b> Live now at onegovai.app.</li>
+    </ul>
+    <div class="stats">
+      <div class="stat"><b>7,000+</b><span>Acts &amp; Statutory
+        Instruments</span></div>
+      <div class="stat"><b>5,000+</b><span>superior-court
+        judgments</span></div>
+      <div class="stat"><b>100%</b><span>citations verified against
+        source</span></div>
+    </div>
+    <div class="badge"><b>LIVE IN PRODUCTION:</b> Built in Zimbabwe by
+      Longacre Technologies (Private) Limited. OneGov AI provides legal
+      information, not legal advice.</div>
+  </div>
+  <div class="foot">
+    <div class="qr"><img src="qr_onegovai.png" alt="QR"></div>
+    <div>
+      <div class="furl">onegovai.app</div>
+      <div class="fco">Scan to try it now &middot;
+        kudziezhuwaki@gmail.com</div>
+    </div>
+  </div>
+</body>
+</html>

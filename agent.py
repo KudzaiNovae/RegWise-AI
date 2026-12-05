@@ -11,16 +11,22 @@ import sys
 import time
 from pathlib import Path
 
+import httpx
+from openai import APIConnectionError
+
 sys.path.insert(0, str(Path(__file__).parent))
 from config import (PROVIDER, ANTHROPIC_API_KEY, ANTHROPIC_BASE_URL, MODEL,
+                    OPENAI_API_KEY, OPENAI_BASE_URL, OPENAI_MODEL,
                     GEMINI_API_KEY, GEMINI_MODELS, GEMINI_BASE_URL,
-                    GEMINI_REASONING, OLLAMA_MODEL, OLLAMA_BASE_URL)
+                    GEMINI_REASONING, OLLAMA_MODEL, OLLAMA_BASE_URL,
+                    LLM_TIMEOUT_SECONDS)
 
 # Providers that hit a quota/credit wall are benched for a while; all
 # agent instances (one per chat session) share this so one 429 flips
 # the whole server to the fallback provider.
 _PROVIDER_DOWN: dict[str, float] = {}
 QUOTA_COOLDOWN_S = 600
+CONNECTION_COOLDOWN_S = 30
 _QUOTA_RE = re.compile(
     r"429|529|quota|rate.?limit|credit|insufficient|exhaust|overload"
     r"|401|authentication|invalid.{0,8}key"
@@ -98,13 +104,16 @@ a0. DECOMPOSE multi-part questions first: if the message bundles several
    deposit?"), identify each issue and run one targeted search per
    issue rather than one vague combined search. Stay within the tool
    budget; two well-aimed searches beat five fuzzy ones.
-a. Search 2-3 times with DIFFERENT phrasings: the user's plain words, the
-   likely statutory wording, and key nouns alone. Legal drafting rarely
-   matches everyday language ("fired from job" -> "termination of
-   employment"). HARD BUDGET: at most 5 tool calls per question. If you
-   have not found the answer by then, answer from what you have and say
-   what you could not verify. Stop searching the moment a result contains
-   the provision you need.
+a. Start with ONE precise search using the likely statutory wording
+   ("fired from job" -> "termination of employment"). Search again only
+   for missing evidence, a separate issue, or the mandatory currency
+   check below. Do not repeat a successful search in different words.
+   When independent tool calls are already known, request them together
+   in the same turn, for example a provision search and amendment history
+   for the named Act. HARD BUDGET: at most 5 tool calls per question. If
+   you have not found the answer by then, answer from what you have and
+   say what you could not verify. Stop researching once the relevant
+   provisions and currency check are complete; write the answer directly.
 a2. "What does section N of <instrument> say": do NOT read the whole
    instrument. Run ONE search combining the section number, the
    instrument and, if known, the section's subject (e.g. "section 61
@@ -594,20 +603,32 @@ class LawAgent:
         # Both are driven through OpenAI-compatible endpoints so the same
         # streaming/tool-call code works and we can hot-swap mid-session.
         from openai import OpenAI
+        # Fail over ourselves instead of stacking SDK retries on top of
+        # the provider chain, especially when a provider is out of quota.
+        client_options = {"max_retries": 0,
+                          "timeout": httpx.Timeout(LLM_TIMEOUT_SECONDS,
+                                                   connect=5.0)}
         self.chain: list[dict] = []
-        order = [PROVIDER] + [p for p in ("anthropic", "gemini")
+        order = [PROVIDER] + [p for p in ("openai", "anthropic", "gemini")
                               if p != PROVIDER]
         for name in order:
-            if name == "anthropic" and ANTHROPIC_API_KEY:
+            if name == "openai" and OPENAI_API_KEY:
+                self.chain.append({
+                    "name": "openai", "model": OPENAI_MODEL or MODEL,
+                    "client": OpenAI(api_key=OPENAI_API_KEY,
+                                     base_url=OPENAI_BASE_URL,
+                                     **client_options)})
+            elif name == "anthropic" and ANTHROPIC_API_KEY:
                 self.chain.append({
                     "name": "anthropic", "model": MODEL,
                     "client": OpenAI(api_key=ANTHROPIC_API_KEY,
-                                     base_url=ANTHROPIC_BASE_URL)})
+                                     base_url=ANTHROPIC_BASE_URL,
+                                     **client_options)})
             elif name == "gemini" and GEMINI_API_KEY:
                 # one entry per model: free-tier daily quotas are per
                 # model, so each gets its own cooldown bench
                 gclient = OpenAI(api_key=GEMINI_API_KEY,
-                                 base_url=GEMINI_BASE_URL)
+                                 base_url=GEMINI_BASE_URL, **client_options)
                 for gm in GEMINI_MODELS:
                     self.chain.append({"name": f"gemini:{gm}",
                                        "model": gm, "client": gclient})
@@ -617,9 +638,9 @@ class LawAgent:
             self.chain.append({
                 "name": "ollama", "model": OLLAMA_MODEL,
                 "client": OpenAI(api_key="ollama",
-                                 base_url=OLLAMA_BASE_URL)})
+                                 base_url=OLLAMA_BASE_URL, **client_options)})
         if not self.chain:
-            sys.exit("Set ANTHROPIC_API_KEY or GEMINI_API_KEY in .env")
+            sys.exit("Set OPENAI_API_KEY, ANTHROPIC_API_KEY or GEMINI_API_KEY in .env")
         self.messages: list[dict] = []
 
     def _provider(self) -> dict:
@@ -648,10 +669,12 @@ class LawAgent:
     def _subqueries(self, query: str) -> list[str]:
         """Split a compound search query, or [] to search it as given.
 
-        Runs on the model's search query rather than the raw question,
-        which keeps it self-limiting: when the agent has already narrowed
-        to one topic, looks_compound says no and we skip the call.
+        Ordinary chat already asks the planning model to issue a focused
+        search per issue. Avoid a second model call to split those queries
+        again; retain the extra decomposition pass for deep research.
         """
+        if not self.deep:
+            return []
         p = self._provider()
         return decompose.subqueries(p["client"], p["model"], query,
                                     create_kwargs=self._create_kwargs(p))
@@ -873,26 +896,36 @@ class LawAgent:
                     if k not in ("id", "type", "function"):
                         tc.pop(k, None)
 
-    def _stream_round(self, tools) -> tuple[str, list[dict]]:
+    def _stream_round(self, tools, tool_choice: str = "auto") -> tuple[str, list[dict]]:
         """One streamed model turn on the active provider; on a quota
         error, bench that provider/model and walk down the chain until
         one answers (or every entry is benched)."""
         last_exc: Exception | None = None
-        for _ in range(len(self.chain)):
-            p = self._provider()
+        now = time.time()
+        candidates = [p for p in self.chain
+                      if _PROVIDER_DOWN.get(p["name"], 0) <= now]
+        # Preserve the existing last-resort probe when the entire chain
+        # is cooling down, but never revisit a benched provider mid-round.
+        if not candidates:
+            candidates = [self.chain[-1]]
+        for index, p in enumerate(candidates):
             try:
-                return self._stream_round_with(p, tools)
+                return self._stream_round_with(p, tools, tool_choice=tool_choice)
             except Exception as exc:
-                # ollama benches on any error (connection refused when the
-                # local daemon is down); cloud providers only on quota
-                if p["name"] != "ollama" and not _QUOTA_RE.search(str(exc)):
+                connection_error = isinstance(exc, APIConnectionError)
+                # A stalled/unreachable endpoint should not hold up the
+                # fallback chain. Give transient failures a short bench.
+                if (p["name"] != "ollama" and not connection_error
+                        and not _QUOTA_RE.search(str(exc))):
                     raise
                 last_exc = exc
-                _PROVIDER_DOWN[p["name"]] = time.time() + QUOTA_COOLDOWN_S
-                q = self._provider()
-                if q["name"] == p["name"]:   # everything is benched
+                cooldown = (CONNECTION_COOLDOWN_S if connection_error
+                            else QUOTA_COOLDOWN_S)
+                _PROVIDER_DOWN[p["name"]] = time.time() + cooldown
+                if index + 1 == len(candidates):
                     break
-                print(f"  [provider {p['name']} quota-benched; "
+                q = candidates[index + 1]
+                print(f"  [provider {p['name']} unavailable; "
                       f"switching to {q['name']}]")
                 # Only strip provider extras (thought signatures) when
                 # leaving the provider family: Gemini REQUIRES its own
@@ -917,13 +950,14 @@ class LawAgent:
             return {"reasoning_effort": GEMINI_REASONING}
         return {}
 
-    def _stream_round_with(self, p: dict, tools) -> tuple[str, list[dict]]:
+    def _stream_round_with(self, p: dict, tools,
+                           tool_choice: str = "auto") -> tuple[str, list[dict]]:
         """One streamed model turn. Returns (content, tool_calls) where
         tool_calls is [{'id','name','args'}]. Content deltas are emitted
         live via on_delta."""
         stream = p["client"].chat.completions.create(
             model=p["model"], messages=self.messages, tools=tools,
-            max_tokens=self.max_tokens, stream=True,
+            max_tokens=self.max_tokens, stream=True, tool_choice=tool_choice,
             **self._create_kwargs(p))
         content = ""
         calls: dict = {}          # keyed by index or id; insertion-ordered
@@ -969,7 +1003,8 @@ class LawAgent:
             self.messages.append({"role": "system",
                                   "content": self.system})
         self.messages.append({"role": "user", "content": question})
-        answer = self._run_rounds(tools, 12 if self.deep else 8)
+        answer = self._run_rounds(tools, 12 if self.deep else 8,
+                                  max_tool_calls=10 if self.deep else 5)
         return self._verify_citations(answer, tools)
 
     def _verify_citations(self, answer: str, tools) -> str:
@@ -1005,20 +1040,42 @@ class LawAgent:
         # Two rounds: one corrective search, then the rewritten answer.
         # The reader is staring at a finished-looking draft while this
         # runs, so the budget must stay tight.
-        fixed = self._run_rounds(tools, 2)
+        fixed = self._run_rounds(tools, 2, max_tool_calls=1)
         return fixed or answer
 
-    def _run_rounds(self, tools, max_rounds: int) -> str:
-        """Drive the model until it answers without calling a tool."""
-        for _ in range(max_rounds):
+    def _run_rounds(self, tools, max_rounds: int,
+                    max_tool_calls: int | None = None) -> str:
+        """Bound research work and reserve the last turn for an answer."""
+        tool_count = 0
+        budget_message = (
+            "Research limit reached. Give the final answer now using only "
+            "the evidence already retrieved. Clearly state any missing "
+            "evidence or currency check; do not present unverified law as "
+            "current. Omit unsupported claims and citations.")
+        for round_index in range(max_rounds):
+            final_round = (round_index == max_rounds - 1 or
+                           (max_tool_calls is not None and
+                            tool_count >= max_tool_calls))
+            # Keep schemas for replaying earlier tool calls on all providers.
+            tool_choice = "none" if final_round else "auto"
+            if final_round:
+                self.messages.append({"role": "user",
+                                      "content": budget_message})
+            t0 = time.time()
             try:
-                content, tcs = self._stream_round(tools)
-            except Exception:
+                content, tcs = self._stream_round(tools, tool_choice=tool_choice)
+            except Exception as exc:
+                # The provider chain has already exhausted these failures;
+                # a non-streaming request would only repeat the same wait.
+                if (isinstance(exc, APIConnectionError)
+                        or _QUOTA_RE.search(str(exc))):
+                    raise
                 # streaming can fail on some models/proxies — fall back
                 p = self._provider()
                 resp = p["client"].chat.completions.create(
                     model=p["model"], messages=self.messages, tools=tools,
-                    max_tokens=self.max_tokens, **self._create_kwargs(p))
+                    tool_choice=tool_choice, max_tokens=self.max_tokens,
+                    **self._create_kwargs(p))
                 msg = resp.choices[0].message
                 content = msg.content or ""
                 tcs = [{"id": tc.id, "name": tc.function.name,
@@ -1028,6 +1085,10 @@ class LawAgent:
                                                "function") and v is not None}}
                        for tc in (msg.tool_calls or [])]
                 self._emit(content if not tcs else "")
+            # Latency forensics: prod and local disagreed by 50 s on the
+            # same image, so every round says what it cost and where.
+            print(f"  [llm round {time.time() - t0:.1f}s on "
+                  f"{self._provider()['name']}, {len(tcs)} tool call(s)]")
             if not tcs:
                 self.messages.append({"role": "assistant",
                                       "content": content})
@@ -1048,9 +1109,17 @@ class LawAgent:
                 except json.JSONDecodeError:
                     args = {}
                 print(f"  [{t['name']}: {args}]")
+                t1 = time.time()
+                if final_round or (max_tool_calls is not None and
+                                   tool_count >= max_tool_calls):
+                    out = budget_message
+                else:
+                    out = self._run_tool(t["name"], args)
+                    tool_count += 1
+                print(f"  [tool {t['name']} {time.time() - t1:.1f}s]")
                 self.messages.append({
                     "role": "tool",
                     "tool_call_id": t["id"] or f"call_{i}",
-                    "content": self._run_tool(t["name"], args),
+                    "content": out,
                 })
         return "Stopped: too many search rounds without a final answer."

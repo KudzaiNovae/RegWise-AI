@@ -1,0 +1,4 @@
+# Keep the source corpus and marketing material out of GitHub language stats
+data/raw/** linguist-vendored
+exhibition/** linguist-documentation
+web/** -linguist-vendored

@@ -14,25 +14,33 @@ CHROMA_DIR = DATA_DIR / "chroma"
 
 COLLECTION_NAME = "zim_legislation"
 
-# LLM provider: "gemini" (free tier) or "anthropic"
+# LLM provider: "openai", "gemini" or "anthropic"
 PROVIDER = os.getenv("PROVIDER", "gemini").lower()
 
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
 MODEL = os.getenv("MODEL", "claude-haiku-4-5")
-# OpenAI-compatible endpoint — lets agent.py drive Claude and Gemini
+# Maximum wait for a response chunk; provider failover handles retries.
+LLM_TIMEOUT_SECONDS = float(os.getenv("LLM_TIMEOUT_SECONDS", "45"))
+# OpenAI-compatible endpoint — lets agent.py drive OpenAI, Claude and Gemini
 # through the same code path (and hot-swap on quota exhaustion)
 ANTHROPIC_BASE_URL = "https://api.anthropic.com/v1/"
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
+OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+OPENAI_BASE_URL = "https://api.openai.com/v1/"
 # Free-tier daily quotas are PER MODEL, so the agent rotates through this
 # list: when one model's quota is exhausted it benches that model and
 # tries the next. Override with comma-separated GEMINI_MODELS in .env.
+_gemini_models = os.getenv(
+    "GEMINI_MODELS",
+    f"{GEMINI_MODEL},gemini-flash-latest,gemini-3.6-flash").strip()
+if not _gemini_models:
+    _gemini_models = f"{GEMINI_MODEL},gemini-flash-latest,gemini-3.6-flash"
 GEMINI_MODELS: list[str] = []
-for _m in os.getenv(
-        "GEMINI_MODELS",
-        f"{GEMINI_MODEL},gemini-flash-latest,gemini-3.6-flash").split(","):
+for _m in _gemini_models.split(","):
     _m = _m.strip()
     if _m and _m not in GEMINI_MODELS:
         GEMINI_MODELS.append(_m)

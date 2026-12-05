@@ -57,6 +57,10 @@ COPY web/ web/
 RUN python -c "import server"
 
 ENV PROVIDER=gemini
+# Unbuffered stdout: without this every log line waits in a 4 kB buffer
+# and `az containerapp logs` shows minutes of lines under one timestamp,
+# which makes latency forensics impossible.
+ENV PYTHONUNBUFFERED=1
 EXPOSE 8000
 
 # Single worker only: sessions and the retriever live in process memory.

@@ -272,23 +272,6 @@
 </style>
 </head>
 <body>
-<div id="maint-banner" style="display:none;align-items:center;
-  justify-content:center;gap:10px;background:#b45309;color:#fff;
-  font-size:13px;font-weight:500;padding:8px 14px;text-align:center">
-  <span>&#128295; Scheduled maintenance today, 24 July. You may
-    experience some slowdowns. Thanks for your patience.</span>
-  <button style="background:rgba(255,255,255,.18);color:#fff;border:none;
-    border-radius:7px;padding:2px 9px;font-size:12px;cursor:pointer"
-    onclick="this.parentNode.style.display='none';
-             localStorage.setItem('onegov_maint_20260724','1')">
-    Dismiss</button>
-</div>
-<script>
-if (Date.now() < Date.parse('2026-07-25T00:00:00+02:00') &&
-    !localStorage.getItem('onegov_maint_20260724'))
-  document.getElementById('maint-banner').style.display = 'flex';
-</script>
-
 <div class="navbar"><div class="wrap">
   <nav>
     <div class="mark">ZW</div>
