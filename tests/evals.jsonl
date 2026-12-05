@@ -24,7 +24,7 @@
 {"q": "notice period to terminate a contract of employment", "expect_any": ["Labour"]}
 {"q": "retrenchment package entitlement", "expect_any": ["Labour"]}
 {"q": "NSSA pension contributions", "expect_any": ["National Social Security"]}
-{"q": "workers compensation for injury on duty", "expect_any": ["National Social Security", "Accident Prevention"], "known_gap": "The substantive rules are in the NSSA Accident Prevention and Workers Compensation Scheme Notice, 1990, which is not ingested; only its rate-amendment SIs are. The NSSA Act itself only empowers the scheme."}
+{"q": "workers compensation for injury on duty", "expect_any": ["National Social Security", "Accident Prevention"]}
 {"q": "transferring title deeds of a house", "expect_any": ["Deeds Registries"]}
 {"q": "rights to occupy communal land", "expect_any": ["Communal Land"]}
 {"q": "compulsory acquisition of land compensation", "expect_any": ["Constitution", "Land Acquisition"]}
