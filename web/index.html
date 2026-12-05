@@ -228,6 +228,11 @@
            text-align: center; }
   footer a { text-decoration: underline; }
   footer .fineprint { max-width: 640px; margin: 10px auto 0; }
+  .powered-by { display: flex; align-items: center; justify-content: center; gap: 10px;
+    margin-bottom: 16px; font-size: 12px; color: var(--muted); letter-spacing: .02em; }
+  .powered-by strong { font-weight: 700; }
+  .powered-by img { height: 22px; width: auto; vertical-align: middle; }
+  .powered-sep { width: 1px; height: 16px; background: var(--muted); opacity: .3; }
 
   /* ---------- Mobile ---------- */
   @media (max-width: 640px) {
@@ -543,6 +548,7 @@
   </section>
 
   <footer>
+    <div class="powered-by">Powered by <img src="/img/caimex-logo.svg" alt="CAIMEx" height="22"> <div class="powered-sep"></div> <img src="/img/econet-logo.svg" alt="Econet AI" height="22"></div>
     &copy; RegWise AI &middot;
     <a href="/about.html">About us</a> &middot;
     <a href="/privacy.html">Privacy policy</a> &middot;
