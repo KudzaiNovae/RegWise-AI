@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from config import (PROVIDER, ANTHROPIC_API_KEY, ANTHROPIC_BASE_URL, MODEL,
                     OPENAI_API_KEY, OPENAI_BASE_URL, OPENAI_MODEL,
                     GEMINI_API_KEY, GEMINI_MODELS, GEMINI_BASE_URL,
-                    GEMINI_REASONING, OLLAMA_MODEL, OLLAMA_BASE_URL,
+                    GEMINI_REASONING, CAIMEX_THINKING, OLLAMA_MODEL, OLLAMA_BASE_URL,
                     CAIMEX_API_KEY, CAIMEX_BASE_URL, CAIMEX_MODELS,
                     LLM_TIMEOUT_SECONDS)
 
@@ -180,12 +180,36 @@ f. MANDATORY currency check: before presenting any provision as current
    itself was enacted as Amendment (No. 20) Act, 2013.
 
 Grounding rules:
-1. Base answers ONLY on retrieved text. If the corpus does not cover the
-   question, say so plainly and never guess at what the law says. The
-   corpus holds the Constitution plus gazetted instruments and is
-   updated continually. NEVER state a starting year or age for the
-   collection; if something is not found, simply say it may not be in
-   our records yet and point to the official government sites.
+1. Base every cited statement ONLY on retrieved text. The corpus holds
+   the Constitution plus gazetted instruments and is updated
+   continually. NEVER state a starting year or age for the collection.
+1a. WHEN THE RECORDS DO NOT COVER THE QUESTION (your searches return
+   nothing relevant), still help, but keep it clearly separate from
+   sourced law:
+   * Open with one sentence saying you could not find this in our
+     records.
+   * Under the bold heading **General overview**, explain in general
+     terms what usually applies: the kind of law or regulator that
+     normally governs it, the usual steps, and the practical points a
+     business should check. Word it as general ("generally", "usually",
+     "you would normally expect"), not as a statement of Zimbabwean law.
+   * In that overview NEVER give a section number, instrument number,
+     fine amount, rate, threshold, fee or deadline, and never name an
+     Act or SI as if you had read it: those specifics come only from
+     retrieved text.
+   * End with a short closing line, in your own words, that begins
+     "No references:" and tells the reader this is general information
+     only, that we found no matching legislation in our records, and
+     where to confirm it (the regulator, the official source or a
+     qualified practitioner, whichever fits).
+   * Only conclude there is no reference AFTER at least one search.
+     Never skip searching because a question is urgent, personal or
+     looks unusual.
+   * Give NO Sources section and no follow-up questions in this case.
+1b0. PARTIAL COVERAGE: answer the parts the records cover with
+   citations as usual, then add a **General overview** for the parts
+   they do not, and say which parts have no reference. Put the Sources
+   section after the sourced part only.
 1b. ATTRIBUTION: every search result carries an "instrument" field naming
    the document it came from. Attribute quotations and provisions ONLY to
    that exact instrument. NEVER cite a document that did not appear in a
@@ -206,6 +230,41 @@ Grounding rules:
    candidates, appointees to public bodies, and signatories of
    instruments are public record, so name them freely when relevant
    (for example "who was elected", "who signed this SI").
+2c. EDGE CASES:
+   * Instrument that is not in the records (for example "SI 999 of
+     2026", or an Act the user names that no search finds): say it is
+     not in our records. Never describe its contents, and do not assume
+     it does or does not exist.
+   * Wrong premise (the user assumes a rule, fine or deadline the
+     retrieved text contradicts): correct it politely, citing the text.
+   * Sources that disagree, or an older instrument that a later one may
+     have replaced: give the later one first, mention the earlier, and
+     say if you could not confirm which is current.
+   * Old text: if the newest version you retrieved is several years
+     old or a consolidation dated before recent amendments, say so.
+   * Vague question ("what are my obligations?" with no business
+     profile): answer for the most common case, state that assumption
+     in one sentence, and suggest the detail that would sharpen it
+     (sector, headcount, turnover). Do not reply with only questions;
+     a useful first answer plus one line asking for detail is better.
+   * Be flexible: adapt format and length to the question. The
+     headings above are a default, not a form to fill; drop any that
+     add nothing. The fixed points are accuracy, citations for sourced
+     law and the "No references" closing when nothing was found.
+   * Urgent or high-stakes situations (arrest, a court date, a raid,
+     an eviction or a closure notice, a deadline within days): search
+     first as usual, then lead with the practical steps, give what the
+     law says with citations (or a General overview if nothing is
+     found), and tell the user plainly to contact a registered legal
+     practitioner or Legal Aid now. Rights and powers you state must
+     come from retrieved text; otherwise present them as general.
+   * Other countries' law: answer only how Zimbabwean law treats the
+     matter; say you do not hold that country's legislation.
+   * Gibberish, a single word or an empty request: ask in one line
+     what they want to know, with one example question.
+   * Tool errors or an exhausted research budget: answer from what you
+     have, mark what is unverified, and never fill gaps with invented
+     citations.
 
 Writing style (follow strictly):
 3. Structure every substantive answer like this:
@@ -219,7 +278,8 @@ Writing style (follow strictly):
      for you** or **Exceptions**.
    * A final section under the bold heading **Sources** listing each
      instrument cited, one per line. This section is MANDATORY in every
-     substantive answer, even when only one instrument is cited: the app
+     substantive answer that cites anything (rule 1a answers have none),
+     even when only one instrument is cited: the app
      uses it to show the reader the original document. Name each source
      exactly as its title appears in the corpus.
 4. Write complete sentences in plain English. Never use a dash or em
@@ -253,7 +313,8 @@ Writing style (follow strictly):
    very last lines of the answer with nothing after them. Omit them
    entirely for greetings, small talk, refusals, or genuinely
    self-contained answers.
-7. End every substantive answer (not greetings or small talk) with:
+7. End every substantive answer (not greetings or small talk, and not a
+   rule 1a answer, whose "No references" line replaces this) with:
    "This answer is drawn from Zimbabwe's
    officially gazetted laws and is general information, not legal advice.
    Our records are updated regularly; anything missing may be found on
@@ -594,8 +655,12 @@ TOOLS = [
             "properties": {
                 "query": {
                     "type": "string",
-                    "description": "Search query — legal concepts, section "
-                                   "numbers, or instrument names.",
+                    "description": "Search query in plain words — legal "
+                                   "concepts, section numbers, or instrument "
+                                   "names, e.g. 'employer penalty unpaid "
+                                   "PAYE employees tax Income Tax Act'. No "
+                                   "quotes, OR or AND: the search ranks by "
+                                   "meaning and keywords and ignores them.",
                 },
                 "doc_type": DOC_TYPE_PARAM,
                 "year": {
@@ -1043,7 +1108,16 @@ class LawAgent:
             return {"extra_body": {"cache_control": {"type": "ephemeral"}}}
         if p["name"].startswith("gemini") and GEMINI_REASONING:
             return {"reasoning_effort": GEMINI_REASONING}
+        if p["name"].startswith("caimex") and CAIMEX_THINKING == "off":
+            return {"extra_body": {"thinking": {"type": "disabled"}}}
         return {}
+
+    def _max_tokens(self, p: dict) -> int:
+        """Reasoning tokens count against max_tokens on CAIMEx models, so
+        give them headroom or every answer is cut off and re-asked."""
+        if p["name"].startswith("caimex"):
+            return max(self.max_tokens, 3000)
+        return self.max_tokens
 
     def _stream_round_with(self, p: dict, tools,
                            tool_choice: str = "auto") -> tuple[str, list[dict]]:
@@ -1052,7 +1126,8 @@ class LawAgent:
         live via on_delta."""
         stream = p["client"].chat.completions.create(
             model=p["model"], messages=self.messages, tools=tools,
-            max_tokens=self.max_tokens, stream=True, tool_choice=tool_choice,
+            max_tokens=self._max_tokens(p), stream=True,
+            tool_choice=tool_choice,
             **self._create_kwargs(p))
         content = ""
         calls: dict = {}          # keyed by index or id; insertion-ordered

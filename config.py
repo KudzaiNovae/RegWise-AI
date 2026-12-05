@@ -68,6 +68,9 @@ for _m in _gemini_models.split(","):
 # ~1024 thinking tokens, which keeps planning sharp but bounded; "none"
 # disables thinking entirely. Answers stay grounded either way — they
 # come from retrieved statute text, not from long chains of thought.
+# DeepSeek on CAIMEx thinks by default and spends ~2/3 of max_tokens on
+# hidden reasoning, cutting answers off. "off" disables it (faster).
+CAIMEX_THINKING = os.getenv("CAIMEX_THINKING", "off").strip().lower()
 GEMINI_REASONING = os.getenv("GEMINI_REASONING", "low").strip().lower()
 if GEMINI_REASONING in ("", "default", "dynamic"):
     GEMINI_REASONING = ""        # send nothing: provider default

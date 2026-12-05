@@ -4,6 +4,7 @@ merged with reciprocal rank fusion (RRF).
 Legal queries often contain exact tokens ("SI 127 of 2021", "section 71")
 that pure vector search misses — BM25 catches those.
 """
+import datetime
 import json
 import re
 import sys
@@ -31,6 +32,28 @@ MAX_PER_INSTRUMENT = 2  # per-instrument cap when fusing sub-queries
 MAX_PER_TEMPLATE = 2
 DUPLICATE_JACCARD = 0.8
 YEAR_RE = re.compile(r"\b(19|20)\d{2}\b")
+# Neutral citation year, e.g. "[2026] ZWHHC 599".
+_CITE_YEAR_RE = re.compile(r"\[((?:19|20)\d{2})\]")
+# A court case number, e.g. "(2079 of 2026)": its first number is not a year.
+_CASE_NO_RE = re.compile(r"\b\d{1,5}\s+of\s+")
+
+
+def title_year(title: str) -> int | None:
+    """Year an instrument belongs to, read from its title.
+
+    Judgment titles carry case numbers that look like years ("Kumunda v
+    Tarugarira (2079 of 2026) [2026] ZWHHC 599"), so the neutral
+    citation year wins, case numbers are skipped, and a year later than
+    next year is never accepted."""
+    latest = datetime.date.today().year + 1
+    m = _CITE_YEAR_RE.search(title)
+    if m and int(m.group(1)) <= latest:
+        return int(m.group(1))
+    masked = _CASE_NO_RE.sub(" of ", title)
+    for m in YEAR_RE.finditer(masked):
+        if int(m.group()) <= latest:
+            return int(m.group())
+    return None
 
 # Query understanding: exact references beat semantic similarity.
 Q_INSTR_RE = re.compile(
@@ -223,11 +246,10 @@ class HybridRetriever:
             if title in seen:
                 continue
             seen.add(title)
-            m = YEAR_RE.search(title)
             self.instruments.append({
                 "title": title,
                 "doc_type": r.get("doc_type", "policy"),
-                "year": int(m.group()) if m else None,
+                "year": title_year(title),
             })
 
         # How many instruments each title word appears in, so the title
@@ -358,9 +380,7 @@ class HybridRetriever:
                     if not t.isdigit()} - STOPWORDS
             if len(base & tset) >= min(2, len(base)):
                 out.append(inst["title"])
-        out.sort(key=lambda t: (YEAR_RE.search(t) and
-                                int(YEAR_RE.search(t).group())) or 0,
-                 reverse=True)
+        out.sort(key=lambda t: title_year(t) or 0, reverse=True)
         return out[:8]
 
     def amendment_history(self, name: str) -> dict:
