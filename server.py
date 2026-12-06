@@ -12,6 +12,7 @@ import os
 import queue
 import re
 import sqlite3
+import sys
 import threading
 import time
 import uuid
@@ -46,6 +47,21 @@ def _display_file(source_file: str) -> str:
 app = FastAPI(title="RegWise Info")
 
 _retriever = HybridRetriever()          # loads index once, shared by all
+
+
+def _warm_retriever() -> None:
+    """Run throwaway searches so the first real question does not pay
+    for loading the vector index, embedding model and reranker (measured
+    at 33 s for the first search on a 2-vCPU Hugging Face Space)."""
+    for q in ("employer obligations tax", "statutory instrument licence"):
+        try:
+            _retriever.search(q)
+        except Exception as e:                    # never block startup
+            print(f"  [warm-up search failed: {e}]")
+
+
+if os.getenv("WARM_UP", "1") != "0" and "pytest" not in sys.modules:
+    threading.Thread(target=_warm_retriever, daemon=True).start()
 _agents: dict[str, LawAgent] = {}       # session_id -> agent (in-memory)
 MAX_SESSIONS = 300
 MAX_HISTORY = 30                        # messages kept per session

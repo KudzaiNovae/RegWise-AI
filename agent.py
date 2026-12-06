@@ -1095,7 +1095,8 @@ class LawAgent:
                 if index + 1 == len(candidates):
                     break
                 q = candidates[index + 1]
-                print(f"  [provider {p['name']} unavailable; "
+                print(f"  [provider {p['name']} unavailable "
+                      f"({type(exc).__name__}: {str(exc)[:160]}); "
                       f"switching to {q['name']}]")
                 # Only strip provider extras (thought signatures) when
                 # leaving the provider family: Gemini REQUIRES its own
