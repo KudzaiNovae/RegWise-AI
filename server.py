@@ -60,8 +60,15 @@ def _warm_retriever() -> None:
             print(f"  [warm-up search failed: {e}]")
 
 
-if os.getenv("WARM_UP", "1") != "0" and "pytest" not in sys.modules:
-    threading.Thread(target=_warm_retriever, daemon=True).start()
+# Started from the app's startup hook (below), not at import: the image
+# build runs `python -c "import server"`, and a warm-up thread still
+# inside native model code when that interpreter exits aborts the build.
+
+
+@app.on_event("startup")
+def _start_warm_up() -> None:
+    if os.getenv("WARM_UP", "1") != "0":
+        threading.Thread(target=_warm_retriever, daemon=True).start()
 _agents: dict[str, LawAgent] = {}       # session_id -> agent (in-memory)
 MAX_SESSIONS = 300
 MAX_HISTORY = 30                        # messages kept per session
