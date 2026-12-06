@@ -24,17 +24,18 @@ import sys
 from pathlib import Path
 
 from dotenv import dotenv_values
-from huggingface_hub import HfApi
+from huggingface_hub import HfApi, get_token
 
 ROOT = Path(__file__).resolve().parent.parent
 
-# Exactly what the Dockerfile COPYs, plus the Space card (README.md).
-ALLOW = [
-    "README.md", "LICENSE", "Dockerfile", "requirements.txt", "*.py",
-    "index/**", "ingest/**", "web/**", "vendor/**",
-    "data/raw/**", "data/chroma/**",
-    "data/processed/chunks.jsonl", "data/processed/graph.jsonl",
-]
+# Space repos are capped at 1 GB, so the Space gets code only and the
+# corpus, index and models go to a private dataset repo that Dockerfile.hf
+# downloads at build time. Patterns are anchored: fnmatch's "*" crosses
+# "/", so a bare "*.py" would also match .venv/.
+CODE = ["README.md", "LICENSE", "requirements.txt",
+        "index/*.py", "ingest/*.py", "web/**"]
+DATA = ["data/raw/**", "data/chroma/**", "data/processed/chunks.jsonl",
+        "data/processed/graph.jsonl", "vendor/**"]
 IGNORE = ["**/__pycache__/**", "**/*.pyc"]
 
 # .env keys sent as encrypted Space secrets. Scraper cookies stay local.
@@ -84,14 +85,30 @@ def main() -> int:
         print("    variable DATA_DIR=/data (needs persistent storage)")
 
     if not args.secrets_only:
-        # upload_folder, not upload_large_folder: the latter re-creates the
-        # repo without space_sdk and fails for Spaces (huggingface_hub 1.24).
-        # Files already on the Space are skipped, so a rerun resumes.
-        print("==> Uploading (rerun if interrupted; unchanged files skip)")
+        data_repo = f"{user}/regwise-data"
+        api.create_repo(data_repo, repo_type="dataset", private=True,
+                        exist_ok=True)
+        print(f"==> Data -> {data_repo} (private, resumable: rerun if "
+              "interrupted)")
+        api.upload_large_folder(repo_id=data_repo, repo_type="dataset",
+                                folder_path=str(ROOT), allow_patterns=DATA,
+                                ignore_patterns=IGNORE)
+        # The build downloads the dataset with this token (a build secret).
+        token = os.getenv("HF_TOKEN") or get_token()
+        api.add_space_secret(space, "HF_TOKEN", token)
+
+        print("==> Code -> Space")
+        root_py = [p.name for p in ROOT.glob("*.py")]
         api.upload_folder(repo_id=space, repo_type="space",
                           folder_path=str(ROOT),
-                          allow_patterns=ALLOW, ignore_patterns=IGNORE,
-                          commit_message="Deploy RegWise AI")
+                          allow_patterns=CODE + root_py,
+                          ignore_patterns=IGNORE,
+                          delete_patterns=[".venv/**", "data/**", "vendor/**"],
+                          commit_message="Deploy RegWise AI (code)")
+        api.upload_file(path_or_fileobj=str(ROOT / "Dockerfile.hf"),
+                        path_in_repo="Dockerfile", repo_id=space,
+                        repo_type="space",
+                        commit_message="Deploy RegWise AI (Dockerfile)")
 
     print(f"==> Done. Build logs: https://huggingface.co/spaces/{space}")
     print(f"    App: {url}")

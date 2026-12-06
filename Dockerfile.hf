@@ -1,0 +1,40 @@
+# Hugging Face Spaces image. scripts/deploy_hf.py uploads this file to the
+# Space as its Dockerfile. Space repos are capped at 1 GB, so the corpus,
+# index and models live in the private dataset repo <user>/regwise-data
+# and are downloaded at build time with the HF_TOKEN Space secret.
+FROM python:3.12-slim
+
+# Spaces run containers as UID 1000.
+RUN useradd -m -u 1000 user
+ENV HOME=/home/user
+WORKDIR /app
+RUN chown user /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+USER user
+
+ARG DATA_REPO=kzhuwaki/regwise-data
+RUN --mount=type=secret,id=HF_TOKEN,mode=0444,required=true \
+    python -c "from huggingface_hub import snapshot_download; \
+snapshot_download('${DATA_REPO}', repo_type='dataset', local_dir='/app', \
+token=open('/run/secrets/HF_TOKEN').read().strip())" \
+ && rm -rf /app/.cache \
+ && mkdir -p /home/user/.cache/chroma /tmp/fastembed_cache data/processed \
+ && mv vendor/onnx_models /home/user/.cache/chroma/onnx_models \
+ && cp -r vendor/fastembed_cache/. /tmp/fastembed_cache/ && rm -rf vendor
+
+# Fail the build, not the deployment, if either model will not load.
+RUN python -c "from chromadb.utils.embedding_functions import DefaultEmbeddingFunction as F; F()(['warm up'])"
+RUN HF_HUB_OFFLINE=1 python -c "from fastembed.rerank.cross_encoder import TextCrossEncoder as T; list(T('Xenova/ms-marco-MiniLM-L-6-v2').rerank('warm up', ['warm up']))"
+
+COPY --chown=user *.py ./
+COPY --chown=user index/ index/
+COPY --chown=user ingest/ ingest/
+COPY --chown=user web/ web/
+RUN python -c "import server"
+
+ENV PROVIDER=caimex
+ENV PYTHONUNBUFFERED=1
+EXPOSE 8000
+CMD ["uvicorn", "server:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]
