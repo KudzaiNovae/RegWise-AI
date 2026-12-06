@@ -1851,8 +1851,22 @@ function msgHTML(m, isLast, idx) {
              ${m.draft ? `<button onclick="openRefine(${idx})">Refine draft</button>` : ''}
            </div></details>`
       + (checked ? `<span class="checked" title="Every section this answer cites was found in the documents retrieved for it">${ICON.check}Citations checked</span>` : '');
-  const srcs = (!m.error && m.sources && m.sources.length)
-    ? `<div class="src-h">Sources</div><div class="src-chips src-list2">` + m.sources.slice(0, 6).map(s =>
+  // The answer's own Sources section already lists what it cites, so this
+  // panel only appears when that section is missing, and then shows just
+  // the retrieved passages from instruments the answer actually names
+  // (not every chunk the search touched), one chip per instrument.
+  const ansText = (m.text || '').toLowerCase();
+  const hasOwnSources = /\*\*sources\*\*|^#+\s*sources/im.test(m.text || '');
+  const seenInst = new Set();
+  const usedSrcs = (m.sources || []).filter(s => {
+    const t = (s.instrument || '').toLowerCase();
+    if (!t || seenInst.has(t)) return false;
+    const head = t.split(/[\[(]/)[0].trim();
+    if (!(ansText.includes(t) || (head.length > 8 && ansText.includes(head)))) return false;
+    seenInst.add(t); return true;
+  });
+  const srcs = (!m.error && !hasOwnSources && usedSrcs.length)
+    ? `<div class="src-h">Sources</div><div class="src-chips src-list2">` + usedSrcs.slice(0, 6).map(s =>
         `<button class="src-chip" data-title="${esc(s.instrument)}"
            data-cite="${esc(s.citation || '')}"
            onclick="openSrcChip(this)"
