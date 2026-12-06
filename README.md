@@ -47,6 +47,8 @@ Five modes:
 
 Gazette PDFs are scanned inconsistently, so OCR quality drove retrieval quality and we rebuilt the chunker around section boundaries. Amendments are the hard part: an SI often changes one subsection of an Act, so the agent must retrieve both and reason about which is in force. Deadline extraction had to handle relative dates ("within 90 days of publication") as well as absolute ones. Ndebele retrieval needed careful evaluation because embedding models cover it less well than Shona.
 
+**CAIMEx learning curve**: this was our first time using the CAIMEx gateway. We initially hit a wall when DeepSeek's thinking mode on CAIMEx consumed two-thirds of our token budget on internal chain-of-thought reasoning, leaving almost nothing for the actual answer. We solved this by setting `CAIMEX_THINKING=off`, which dramatically cut response times and costs. Getting the tool-use loop right with CAIMEx's OpenAI-compatible API also took iteration — making sure `search_legislation`, `read_instrument`, `get_amendment_history` and `list_legislation` were called correctly through the gateway, handling tool-call responses, and tuning the prompts so the model used the tools effectively rather than guessing.
+
 ## Accomplishments that we're proud of
 
 - Section level citations on every answer, with the original legal text visible beside it.
@@ -144,6 +146,24 @@ docker run -p 8000:8000 --env-file .env regwise
 ```bash
 python -m pytest -q
 ```
+
+## Safety and Responsible AI
+
+- **Not legal advice**: RegWise AI provides legal information, not legal advice. Users are always directed to consult a qualified legal professional for specific compliance decisions. A disclaimer is displayed on every session.
+- **Grounded answers only**: every response is retrieved from the indexed legislation corpus with section-level citations. The system is prompted to refuse rather than guess when the law does not support an answer.
+- **No data storage**: user queries are not persisted. Chat history lives in the browser session only and is cleared on close.
+- **Privacy by design**: no personal or business data is sent to third parties beyond the LLM provider needed to generate the response. No analytics or tracking.
+- **API security**: the B2B compliance score endpoint (`/api/v1/score`) requires API key authentication. The public endpoint (`/api/score`) is rate-limited to prevent abuse.
+- **Transparent sourcing**: cited legislation sections are shown alongside every answer so users can verify claims against the original text.
+- **Open-weight models**: runs on open-weight models via CAIMEx, so the entire stack can be hosted in-country for data sovereignty.
+
+## Credits and Tools Used
+
+- **CAIMEx** — Primary AI gateway (api.caimex.ai), OpenAI-compatible API for model routing, tool-use and OCR
+- **Econet AI** — Hackathon sponsor and infrastructure partner
+- **Claude Code** — AI-assisted development tool used during the build
+- **Open-source**: FastAPI, ChromaDB, sentence-transformers, pdfplumber, BeautifulSoup, rank-bm25
+- **Data sources**: ZimLII (zimlii.org), Veritas Zimbabwe (veritaszim.net), Government Gazette
 
 ## License
 
