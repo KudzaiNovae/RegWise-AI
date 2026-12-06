@@ -1197,11 +1197,15 @@ class LawAgent:
     # answer based on..."), or run out of tokens mid-deliberation. Either
     # way the reader would get notes instead of an answer.
     _SCRATCH_RE = re.compile(
-        r"^\s*(?:okay|ok|alright|hmm|let me|let's|i should|i'll|i will|"
+        r"^\s*(?:perfect|great|excellent|got it)[.!,]\s+(?:i|let|now|the "
+        r"search)"
+        r"|^\s*(?:okay|ok|alright|"
+        r"hmm|let me|let's|i should|i'll|i will|i found|i have found|"
         r"i need to|we need|so i'll|now i|first,? i|the user (?:asks|wants|"
         r"is asking))\b"
         r"|\b(?:i should (?:be careful|say|answer|note)|i'll answer based on|"
-        r"apparently\. so i|let me (?:check|think|recall|re-?read)|should i "
+        r"apparently\. so i|let me (?:check|think|recall|re-?read|confirm|verify|"
+        r"search|look|find|now)|should i "
         r"(?:say|mention|include)|wait,|actually,? (?:let me|i))",
         re.I)
 
