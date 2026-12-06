@@ -1,16 +1,18 @@
-anthropic>=0.40.0
-chromadb>=0.5.0
-rank-bm25>=0.2.2
-pdfplumber>=0.11.0
-requests>=2.31.0
-beautifulsoup4>=4.12.0
-python-dotenv>=1.0.0
-openai>=1.50.0
-httpx>=0.27.0
-fastapi>=0.110.0
-uvicorn>=0.29.0
-reportlab>=4.0
-python-docx>=1.1
+# Exact versions tested locally: unpinned builds pulled an openai release
+# whose httpx2 client rejects our httpx.Timeout and broke every chat.
+anthropic==0.117.0
+chromadb==1.5.9
+rank-bm25==0.2.2
+pdfplumber==0.11.10
+requests==2.34.2
+beautifulsoup4==4.15.0
+python-dotenv==1.2.2
+openai==2.46.0
+httpx==0.28.1
+fastapi==0.139.2
+uvicorn==0.51.0
+reportlab==5.0.0
+python-docx==1.2.0
 # Binary .doc and RTF judgments — Veritas publishes the older Supreme
 # Court ones that way — are converted by LibreOffice, which is not a pip
 # package: apt install libreoffice-writer. Needed only to ingest, never
@@ -20,4 +22,4 @@ python-docx>=1.1
 # and no torch, so unlike a sentence-transformers reranker it is cheap
 # enough to leave on by default. Retrieval falls back to RRF ranking if
 # it is missing or fails to load.
-fastembed>=0.4
+fastembed==0.8.0
