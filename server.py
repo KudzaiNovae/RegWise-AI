@@ -157,6 +157,41 @@ def _init_db() -> None:
 _init_db()
 
 
+def _seed_demo_accounts() -> None:
+    """Create or refresh Pro demo accounts (for example for judges) from
+    DEMO_ACCOUNTS="email:password,email2:password2". Run at every
+    start, so the accounts survive a Space restart that wipes the DB.
+    Set it as a secret: it holds passwords."""
+    spec = os.getenv("DEMO_ACCOUNTS", "").strip()
+    if not spec:
+        return
+    until = time.time() + 365 * 86400
+    for item in filter(None, (x.strip() for x in spec.split(","))):
+        email, _, password = item.partition(":")
+        email = email.strip().lower()
+        if not EMAIL_RE.match(email) or len(password) < 8:
+            print(f"  [demo account skipped: {email or item[:20]}]")
+            continue
+        salt = os.urandom(16)
+        with _db() as c:
+            row = c.execute("SELECT id FROM users WHERE email=?",
+                            (email,)).fetchone()
+            if row:
+                c.execute("UPDATE users SET salt=?, pw_hash=?, plan='pro', "
+                          "paid_until=? WHERE id=?",
+                          (salt.hex(), _hash_pw(password, salt), until, row[0]))
+            else:
+                c.execute("INSERT INTO users(id, email, salt, pw_hash, created,"
+                          " plan, paid_until) VALUES(?,?,?,?,?,'pro',?)",
+                          (uuid.uuid4().hex, email, salt.hex(),
+                           _hash_pw(password, salt),
+                           datetime.datetime.now(datetime.UTC).isoformat(),
+                           until))
+        print(f"  [demo account ready: {email} (pro)]", flush=True)
+
+
+
+
 def _save_session(sid: str, agent: LawAgent) -> None:
     """Persist chat history so sessions survive restarts/redeploys."""
     try:
@@ -279,6 +314,9 @@ class AuthRequest(BaseModel):
 def _hash_pw(password: str, salt: bytes) -> str:
     return hashlib.scrypt(password.encode(), salt=salt,
                           n=2 ** 14, r=8, p=1, dklen=32).hex()
+
+
+_seed_demo_accounts()     # needs EMAIL_RE and _hash_pw, defined above
 
 
 def _issue_token(user_id: str) -> str:
